@@ -37,3 +37,18 @@ private:
     bool is_diagonal_win(const bgf::Player<char>& player) const;
     bool is_win_in_direction(const bgf::Player<char>& player, int cellRow, int cellCol, int dx, int dy) const;
 };
+
+class ObstaclesXOConsoleUI : public bgf::ConsoleUI<char> {
+private:
+    unsigned int boardRows;
+    unsigned int boardColumns;
+    
+public:
+    ObstaclesXOConsoleUI(unsigned int _boardRows = 6, unsigned int _boardColumns = 6);
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+
+private:
+    std::shared_ptr<bgf::Player<char>> create_player(const std::string& label, char symbol);
+};

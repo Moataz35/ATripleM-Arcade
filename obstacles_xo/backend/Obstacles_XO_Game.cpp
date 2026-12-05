@@ -1,6 +1,7 @@
 #include "Obstacles_XO_Game.h"
 #include <optional>
 #include <algorithm>
+#include <format>
 
 ObstaclesXOBoard::ObstaclesXOBoard(unsigned int _rows, unsigned int _columns, unsigned int _obstaclesPerRound, unsigned int _winBy) 
     : bgf::Board<char>(
@@ -11,19 +12,19 @@ ObstaclesXOBoard::ObstaclesXOBoard(unsigned int _rows, unsigned int _columns, un
     obstaclePlayer("Obstacle Player", OBSTACLE),
     obstaclePerRound(_obstaclesPerRound),
     winBy(_winBy) {
-
+    obstaclePlayer.set_board_ptr(this);
 }
 
 bool ObstaclesXOBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
-    char sym = move.get_symbol();
+    char symbol = move.get_symbol();
 
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
         return false;
     }
 
-    board[x][y] = sym;
+    board[x][y] = symbol;
     ++n_moves;
 
     if (n_moves % 2 == 0 && !is_full_board()) {
@@ -98,9 +99,8 @@ bool ObstaclesXOBoard::make_random_move() {
     bgf::Move<char> randomMove = randomMoveOp.value();
     int x = randomMove.get_x();
     int y = randomMove.get_y();
-    char sym = randomMove.get_symbol();
 
-    board[x][y] = sym;    
+    board[x][y] = OBSTACLE;    
     return true;
 }
 
@@ -187,4 +187,52 @@ bool ObstaclesXOBoard::is_win_in_direction(const bgf::Player<char>& player, int 
     }
 
     return nOfSymbols == winBy;
+}
+
+//------------------------------------------------------------------------
+// Obstacles XO Console UI
+//------------------------------------------------------------------------
+
+ObstaclesXOConsoleUI::ObstaclesXOConsoleUI(unsigned int _boardRows, unsigned int _boardColumns) : bgf::ConsoleUI<char>(4) {
+    boardRows = std::max(_boardRows, 3u);
+    boardColumns = std::max(_boardColumns, 3u);
+}
+
+std::array<std::shared_ptr<bgf::Player<char>>, 2> ObstaclesXOConsoleUI::setup_players() {
+    auto player1 = create_player("Player X", 'X');
+    auto player2 = create_player("Player O", 'O');
+
+    return {player1, player2};
+}
+
+std::optional<bgf::Move<char>> ObstaclesXOConsoleUI::get_human_move(const bgf::Player<char>&player) {
+    char symbol = player.get_symbol();
+    std::string name = player.get_name();
+
+    int x, y;
+    std::cout << std::format("\n{} (\"{}\"), enter x (0 to {}) and y (0 to {}): ", name, symbol, boardRows - 1, boardColumns - 1);
+
+    while (!(std::cin >> x >> y) || x < 0 || x > boardRows - 1 || y < 0 || y > boardColumns - 1) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid input. Please enter two numbers x and y\n";
+        std::cout << std::format("x (0 to {}) and y (0 to {}): ", boardRows - 1, boardColumns - 1);
+    }
+
+    return bgf::Move<char>(x, y, symbol);
+}
+
+std::shared_ptr<bgf::Player<char>> ObstaclesXOConsoleUI::create_player(const std::string& label, char symbol) {
+    std::string name = prompt_player_name(label);
+    bgf::PlayerType type = prompt_player_type(label);
+
+    switch (type) {
+    case bgf::PlayerType::RANDOM:
+    case bgf::PlayerType::AI:
+        return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+    
+    case bgf::PlayerType::HUMAN:
+    default:
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+    }
 }
