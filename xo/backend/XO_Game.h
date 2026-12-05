@@ -7,6 +7,11 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <source_location>
+#include <filesystem>
+#include <iostream>
+namespace fs = std::filesystem;
+
 
 class XOBoard : public bgf::Board<char> {
 private:
@@ -32,9 +37,19 @@ public:
     webview::webview window;
 
     XOGUI() : window(true, nullptr) {
+        
+        auto sourcePath = std::source_location::current().file_name();
+        auto filePath = fs::path(sourcePath).parent_path().parent_path() / "frontend/index.html";
+        auto pathString =  filePath.generic_string();
+        auto localFilePath = "file:///" + pathString;
+        
+        if (!fs::exists(pathString)) {
+            throw std::runtime_error("Couldn't find the GUI file");
+        }
+        
         window.set_title("XO");
         window.set_size(600, 400, WEBVIEW_HINT_NONE);
-        window.navigate("file:///D:/practice/cpp/try_webview/frontend/index.html");
+        window.navigate(localFilePath);
     }
 
     ~XOGUI() {
