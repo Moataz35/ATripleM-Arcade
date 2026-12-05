@@ -6,12 +6,14 @@ set(CMAKE_CXX_STANDARD 20)
 include_directories(
     "lib/"
     "xo/backend/"
+    "obstacles_xo/backend/"
 )
 
 add_executable(
     BoardGames
     main.cpp
     "xo/backend/XO_Game.cpp"
+    "obstacles_xo/backend/Obstacles_XO_Game.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
