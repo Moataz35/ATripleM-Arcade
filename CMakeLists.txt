@@ -5,13 +5,13 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(
     "lib/"
-    "xo/backend/"
+    "memory_game/Backend/"
 )
 
 add_executable(
     BoardGames
-    main.cpp
-    "xo/backend/XO_Game.cpp"
+    testMemoryGame.cpp
+    "memory_game/Backend/memory_game.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
