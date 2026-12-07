@@ -7,6 +7,7 @@ include_directories(
     "lib/"
     "xo/backend/"
     "obstacles_xo/backend/"
+    "game/"
 )
 
 add_executable(
