@@ -4,6 +4,7 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
+#include "memory_game.h"
 #include "Game.h"
 #include "FixIO.h"
 #include <string>
@@ -17,7 +18,8 @@
 
 int main() {
     std::vector<std::shared_ptr<IGame>> games = {
-        share<Game<char>>("Obstacles XO", share<ObstaclesXOBoard>(), share<ObstaclesXOConsoleUI>())
+        share<Game<char>>("Obstacles XO", share<ObstaclesXOBoard>(), share<ObstaclesXOConsoleUI>()),
+        share<Game<char>>("Memory XO", share<MemoryBoard>(), share<MemoryConsoleUI>())
     };
 
     std::cout << "=================================================\n";

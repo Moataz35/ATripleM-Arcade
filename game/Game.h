@@ -14,15 +14,15 @@ class Game : public IGame {
 private:
     std::shared_ptr<bgf::Board<T>> board;
     std::shared_ptr<bgf::UI<T>> ui;
-    bgf::GameEngine<T> engine;
 
 public:
     Game(std::string gameName, std::shared_ptr<bgf::Board<T>> board_pointer,
-        std::shared_ptr<bgf::UI<T>> ui_pointer) : board(board_pointer), ui(ui_pointer), engine(board, ui->setup_players(), ui) {
+        std::shared_ptr<bgf::UI<T>> ui_pointer) : board(board_pointer), ui(ui_pointer) {
         name = gameName;
     }
 
     virtual void play() {
+        bgf::GameEngine<T> engine(board, ui->setup_players(), ui);
         engine.run();
     }
 };

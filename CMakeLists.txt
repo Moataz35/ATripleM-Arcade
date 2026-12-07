@@ -8,6 +8,7 @@ include_directories(
     "xo/backend/"
     "obstacles_xo/backend/"
     "game/"
+    "memory_game/backend/"
 )
 
 add_executable(
@@ -15,6 +16,7 @@ add_executable(
     main.cpp
     "xo/backend/XO_Game.cpp"
     "obstacles_xo/backend/Obstacles_XO_Game.cpp"
+    "memory_game/backend/memory_game.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
