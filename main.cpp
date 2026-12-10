@@ -2,6 +2,7 @@
 #define NOMINMAX
 #include "webview.h"
 #include "BoardGame_Framework.h"
+#include "BoardGame_Extension.h"
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
@@ -13,10 +14,16 @@
 #include <memory>
 #include <vector>
 #include <format>
+#include <source_location>
+#include <filesystem>
 #define share std::make_shared
+namespace fs = std::filesystem;
 
+fs::path getSourceDirectory();
 
 int main() {
+    rootDirectory = getSourceDirectory();
+
     std::vector<std::shared_ptr<IGame>> games = {
         share<Game<char>>("Obstacles XO", share<ObstaclesXOBoard>(), share<ObstaclesXOConsoleUI>()),
         share<Game<char>>("Memory XO", share<MemoryBoard>(), share<MemoryConsoleUI>())
@@ -40,42 +47,8 @@ int main() {
     return 0;
 }
 
-// #include "lib/BoardGame_Framework.h"
-// #include "Tic-Tac/backend/tic.h"
-// #include <iostream>
-// #include <limits>
-// #include <memory>
-// void play_tic4x4() {
-//     auto ui = std::make_shared<TicConsoleUI>();
-//     auto board = std::make_shared<TicBoard>();
-//     auto players = ui->setup_players();
-
-//     bgf::GameEngine<char> game(board, players, ui);
-//     game.run();
-// }
-// int main() {
-//     while (true) {
-//         std::cout << "\n==============================\n"
-//                     << "   FCAI Board Games Menu\n"
-//                     << "==============================\n"
-//                     << "1. 4x4 Tic-Tac-Toe\n"
-//                     << "0. Exit\n"
-//                     << "Choose a game: ";
-//         int choice;
-//         if (!(std::cin >> choice)) {
-//             std::cin.clear();
-//             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-//             continue;
-//         }
-//         if (choice == 0) break;
-//         switch (choice) {
-//         case 1:
-//             play_tic4x4();
-//             break;
-//         default:
-//             std::cout << "Invalid choice. Try again.\n";
-//             break;
-//         }
-//     }
-//     return 0;
-// }
+fs::path getSourceDirectory() {
+    auto sourcePath = std::source_location::current().file_name();
+    auto parentPath = fs::path(sourcePath).parent_path();
+    return parentPath;
+}
