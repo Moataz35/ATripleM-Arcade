@@ -10,6 +10,7 @@
 #include <format>
 #include <functional>
 #include <filesystem>
+#include <thread>
 namespace fs = std::filesystem;
 
 fs::path rootDirectory;
@@ -64,8 +65,21 @@ public:
         @param jsFunctionName The function name to use in JavaScript to execute the code in `cppFunction`
         @param cppFunction The actual function that will be called when you call a function named `jsFunctionName` in your JavaScript code.
     */
-    void connect(const std::string& jsFunctionName, std::function<void(std::string, std::string, void *)> cppFunction) {
-        window.bind(jsFunctionName, cppFunction, nullptr);
+    void connect(const std::string& jsFunctionName, std::function<std::string(std::string)> cppFunction) {
+        window.bind(
+            jsFunctionName,
+            [&window] (std::string id, std::string requestJson, void *) {
+
+                std::thread([&window, id = std::move(id)] {
+
+                    std::string responseJson = cppFunction(requestJson);
+                    window.resolve(id, 0, responseJson);
+
+                }).detach();
+
+            },
+            nullptr
+        );
     }
 
 };
