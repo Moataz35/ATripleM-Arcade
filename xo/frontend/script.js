@@ -1,4 +1,5 @@
 const board = document.querySelector('.board');
+const statusMessage = document.querySelector('#status');
 
 async function boardClickHandler(event) {
     const child = event.target;
@@ -7,33 +8,20 @@ async function boardClickHandler(event) {
     const row = parent.dataset.row;
     const col = child.dataset.col;
 
-    let moveRes = await playerMove(row, col);
+    let moveResponse = await cppPlayerMove(Number(row), Number(col));
 
-    updateState(moveRes);
-    
-    const newBoard = await getUpdatedBoard();
+    if (moveResponse.goodRequest == false) {
+        return;
+    }
 
-    updateBoard(newBoard);
+    updateBoard(moveResponse.gameBoard);
+
+    updateState(moveResponse.gameStatus);
 }
-
 board.addEventListener('click', boardClickHandler);
 
 
-//=====================================
-// Functions connected to C++
-//=====================================
 
-async function playerMove(row, col) {
-    let res = await cpp_playerMove(row, col);
-    return res;
-}
-
-async function getUpdatedBoard() {
-
-    let res = await cpp_getUpdatedBoard();
-    // res is the parsed value from the cpp string
-    return res;
-}
 
 function updateBoard(newBoard) {
     for (let i = 0; i < newBoard.length; i++) {
@@ -50,7 +38,6 @@ function updateState(stateString) {
         return;
     }
 
-    statusMessage = document.querySelector('#status');
 
     if (stateString === 'WIN') {
         statusMessage.innerText = 'Win';
