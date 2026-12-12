@@ -2,6 +2,13 @@
 
 DiamondBoard::DiamondBoard() : bgf::Board<char>(7, 7, BLANK)
 {
+    for(int r = 0; r<rows; r++){
+        for(int c = 0; c<columns; c++){
+            if(!in_diamond(r, c)){
+                board[r][c] = '*';
+            }
+        }
+    }
 }
 
 bool DiamondBoard::update_board(const bgf::Move<char> &move)
