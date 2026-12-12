@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATripleM Arcade - Memory XO</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Memory Tic-Tac-Toe</h1>
+            <p class="subtitle">Marks hide after placement — remember where you played to get 3 in a row!</p>
+        </header>
+
+        <div class="status-bar" id="status-bar">
+            Player <span id="current-player" class="player-x">X</span>'s Turn
+        </div>
+
+        <div class="board grid-3" id="board"></div>
+
+        <div class="controls">
+            <button class="btn" id="restart-btn">Restart Game</button>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="result-modal">
+        <div class="modal-content">
+            <h2 id="result-title">Game Over!</h2>
+            <p id="result-message">Player O Wins!</p>
+            <button id="play-again-btn" class="btn">Play Again!</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
