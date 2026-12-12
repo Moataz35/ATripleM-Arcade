@@ -408,24 +408,24 @@ public:
 //============================== Tokenization ===========================================
 //=======================================================================================
 
-enum class TokenType {
+enum class TokenTypes {
     J_FALSE, J_TRUE, LEFT_CURLY_BRACKET, RIGHT_CURLY_BRACKET,
     LEFT_SQUARE_BRACKET, RIGHT_SQUARE_BRACKET,
     COLON, COMMA,
     NOVALUE, NUMBER, STRING
 };
 
-std::unordered_set<TokenType> valueAllowedTypes = {TokenType::NOVALUE, TokenType::NUMBER, TokenType::STRING, TokenType::J_TRUE, TokenType::J_FALSE};
+std::unordered_set<TokenTypes> valueAllowedTypes = {TokenTypes::NOVALUE, TokenTypes::NUMBER, TokenTypes::STRING, TokenTypes::J_TRUE, TokenTypes::J_FALSE};
 
 struct Token {
-    TokenType type;
+    TokenTypes type;
     JsonValue value;
     
     Token() {
-        type = TokenType::NOVALUE;
+        type = TokenTypes::NOVALUE;
     }
     
-    Token(TokenType type, JsonValue value) : type(type), value(value) {}
+    Token(TokenTypes type, JsonValue value) : type(type), value(value) {}
 };
 
 bool isAllowedValueToken(const Token& token) {
@@ -475,33 +475,33 @@ private:
             }
 
             if (currentChar == '{') {
-                Token newToken = Token(TokenType::LEFT_CURLY_BRACKET, "{");
+                Token newToken = Token(TokenTypes::LEFT_CURLY_BRACKET, "{");
                 tokens.push_back(newToken);
                 moveForward();
             }
             else if (currentChar == '}') {
-                Token newToken = Token(TokenType::RIGHT_CURLY_BRACKET, "}");
+                Token newToken = Token(TokenTypes::RIGHT_CURLY_BRACKET, "}");
                 tokens.push_back(newToken);
                 moveForward();
             }
             else if (currentChar == '[') {
-                Token newToken = Token(TokenType::LEFT_SQUARE_BRACKET, "[");
+                Token newToken = Token(TokenTypes::LEFT_SQUARE_BRACKET, "[");
                 tokens.push_back(newToken);
                 moveForward();
             }
             else if (currentChar == ']') {
-                Token newToken = Token(TokenType::RIGHT_SQUARE_BRACKET, "]");
+                Token newToken = Token(TokenTypes::RIGHT_SQUARE_BRACKET, "]");
                 tokens.push_back(newToken);
                 moveForward();
             }
 
             else if (currentChar == ':') {
-                Token newToken = Token(TokenType::COLON, ":");
+                Token newToken = Token(TokenTypes::COLON, ":");
                 tokens.push_back(newToken);
                 moveForward();
             }
             else if (currentChar == ',') {
-                Token newToken = Token(TokenType::COMMA, ",");
+                Token newToken = Token(TokenTypes::COMMA, ",");
                 tokens.push_back(newToken);
                 moveForward();
             }
@@ -566,7 +566,7 @@ private:
         // Skip the right "
         moveForward();
 
-        Token newToken = Token(TokenType::STRING, word);
+        Token newToken = Token(TokenTypes::STRING, word);
         tokens.push_back(newToken);
     }
 
@@ -592,7 +592,7 @@ private:
             float num = 0;
             try {
                 num = stof(numberString);
-                Token newToken = Token(TokenType::NUMBER, num);
+                Token newToken = Token(TokenTypes::NUMBER, num);
                 tokens.push_back(newToken);
                 return;
             }
@@ -604,7 +604,7 @@ private:
         int num = 0;
         try {
             num = stoi(numberString);
-            Token newToken = Token(TokenType::NUMBER, num);
+            Token newToken = Token(TokenTypes::NUMBER, num);
             tokens.push_back(newToken);
             return;
         }
@@ -620,7 +620,7 @@ private:
             throw InvalidJsonFormat("Unknown Word!");
         }
 
-        Token newToken = Token(TokenType::NOVALUE, null);
+        Token newToken = Token(TokenTypes::NOVALUE, null);
         tokens.push_back(newToken);
         moveForward(4);
     }
@@ -632,7 +632,7 @@ private:
             throw InvalidJsonFormat("Unknown Word!");
         }
 
-        Token newToken = Token(TokenType::J_TRUE, true);
+        Token newToken = Token(TokenTypes::J_TRUE, true);
         tokens.push_back(newToken);
         moveForward(4);
     }
@@ -644,7 +644,7 @@ private:
             throw InvalidJsonFormat("Unknown Word!");
         }
 
-        Token newToken = Token(TokenType::J_FALSE, false);
+        Token newToken = Token(TokenTypes::J_FALSE, false);
         tokens.push_back(newToken);
         moveForward(4);
     }
@@ -684,15 +684,15 @@ private:
             return;
         }
 
-        TokenType currentTokenType = currentToken().type;
+        TokenTypes currentTokenType = currentToken().type;
 
-        bool isClosingBracket = (currentTokenType == TokenType::RIGHT_CURLY_BRACKET || currentTokenType == TokenType::RIGHT_SQUARE_BRACKET);
+        bool isClosingBracket = (currentTokenType == TokenTypes::RIGHT_CURLY_BRACKET || currentTokenType == TokenTypes::RIGHT_SQUARE_BRACKET);
 
         if (isClosingBracket) {
             return;
         }
 
-        if (currentTokenType == TokenType::COMMA) {
+        if (currentTokenType == TokenTypes::COMMA) {
             if (isTrailingComma()) {
                 throw InvalidJsonFormat("Trailing commas are not allowed");
             }
@@ -704,7 +704,7 @@ private:
     }
 
     bool isTrailingComma() {
-        if (currentPosition >= numberOfTokens() || currentToken().type != TokenType::COMMA) {
+        if (currentPosition >= numberOfTokens() || currentToken().type != TokenTypes::COMMA) {
             return false;
         }
 
@@ -714,8 +714,8 @@ private:
         }
 
         Token nextToken = tokenizer.at(nextPosition);
-        if (nextToken.type == TokenType::RIGHT_CURLY_BRACKET ||
-            nextToken.type == TokenType::RIGHT_SQUARE_BRACKET) {
+        if (nextToken.type == TokenTypes::RIGHT_CURLY_BRACKET ||
+            nextToken.type == TokenTypes::RIGHT_SQUARE_BRACKET) {
             return true;
         }
 
@@ -726,14 +726,14 @@ private:
 
         JsonValue value;
 
-        TokenType currentTokenType = currentToken().type;
+        TokenTypes currentTokenType = currentToken().type;
 
-        if (currentTokenType == TokenType::LEFT_CURLY_BRACKET) {
+        if (currentTokenType == TokenTypes::LEFT_CURLY_BRACKET) {
             value = parseObject();
             return value;
         }
 
-        if (currentTokenType == TokenType::LEFT_SQUARE_BRACKET) {
+        if (currentTokenType == TokenTypes::LEFT_SQUARE_BRACKET) {
             value = parseArray();
             return value;
         }
@@ -757,13 +757,13 @@ private:
         // skip the left square bracket
         moveForward();
 
-        while (currentPosition < tokenizer.numberOfTokens() && currentToken().type != TokenType::RIGHT_SQUARE_BRACKET) {
+        while (currentPosition < tokenizer.numberOfTokens() && currentToken().type != TokenTypes::RIGHT_SQUARE_BRACKET) {
             JsonValue value = parseValue();
             newArray.push_back(value);
             skipExpectedComma();
         }
 
-        if (currentPosition >= tokenizer.numberOfTokens() || currentToken().type != TokenType::RIGHT_SQUARE_BRACKET) {
+        if (currentPosition >= tokenizer.numberOfTokens() || currentToken().type != TokenTypes::RIGHT_SQUARE_BRACKET) {
             throw InvalidJsonFormat("Expected a closing square bracket");
         }
 
@@ -779,13 +779,13 @@ private:
         // skip left curly bracket
         moveForward();
 
-        while (currentPosition < tokenizer.numberOfTokens() && currentToken().type != TokenType::RIGHT_CURLY_BRACKET) {
+        while (currentPosition < tokenizer.numberOfTokens() && currentToken().type != TokenTypes::RIGHT_CURLY_BRACKET) {
             auto keyValue = parseKeyValue();
             newObject.insert(keyValue);
             skipExpectedComma();
         }
 
-        if (currentPosition >= tokenizer.numberOfTokens() ||  currentToken().type != TokenType::RIGHT_CURLY_BRACKET) {
+        if (currentPosition >= tokenizer.numberOfTokens() ||  currentToken().type != TokenTypes::RIGHT_CURLY_BRACKET) {
             throw InvalidJsonFormat("Expected a closing curly bracket");
         }
 
@@ -797,7 +797,7 @@ private:
 
     std::pair<std::string, JsonValue> parseKeyValue() {
 
-        if (currentToken().type != TokenType::STRING) {
+        if (currentToken().type != TokenTypes::STRING) {
             throw InvalidJsonFormat("The object key must be a string.");
         }
 
@@ -805,7 +805,7 @@ private:
         std::string key = tokenValue.get<std::string>();
         moveForward();
 
-        if (currentToken().type != TokenType::COLON) {
+        if (currentToken().type != TokenTypes::COLON) {
             throw InvalidJsonFormat("Expected a colon");
         }
         moveForward();
