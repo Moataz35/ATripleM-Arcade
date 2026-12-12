@@ -3,6 +3,7 @@
 // #include "webview.h"
 #include "BoardGame_Framework.h"
 #include "BoardGame_Extension.h"
+#include "EndGame.h"
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
@@ -22,9 +23,22 @@ namespace fs = std::filesystem;
 
 fs::path getSourceDirectory();
 
+void try_xo() {
+    auto gui = std::make_shared<GUI<char>>("xo/frontend/index.html");
+    auto game = std::make_shared<XOGame>(gui);
+
+    game->play();
+}
+
 int main() {
     rootDirectory = getSourceDirectory();
 
+    try {
+        try_xo();
+    }
+    catch(std::runtime_error& error) {
+        std::cout << error.what() << std::endl;
+    }
     
     return 0;
 }

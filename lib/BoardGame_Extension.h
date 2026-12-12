@@ -13,7 +13,7 @@
 #include <thread>
 namespace fs = std::filesystem;
 
-fs::path rootDirectory;
+inline fs::path rootDirectory = "";
 
 inline std::string stringify_status(bgf::GameStatus status) {
     switch (status) {
@@ -77,7 +77,7 @@ public:
         @param htmlFileRelPath The HTML file path relative to the source file that contains the main function.
         @throw `std::runtime_error` if the HTML file is not found
     */
-    void changeHtmlFile(const std::string& htmlFileRelPath) {
+    void changeHtmlFile(const fs::path& htmlFileRelPath) {
         fs::path tempPath = rootDirectory / htmlFileRelPath;
         std::string filePath = tempPath.generic_string();
         
