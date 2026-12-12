@@ -5,7 +5,7 @@
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
-#include "Game.h"
+#include "GuiGame.h"
 
 class XOGame : public GuiGame<char> {
 public:
