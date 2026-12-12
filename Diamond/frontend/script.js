@@ -23,8 +23,8 @@ function render(state) {
             const cell = document.createElement("button");
             cell.className = "cell";
 
-            if(!isInsideDiamond(r, c) || val ==="$"){
-                call.classList.add("Invalid");
+            if(!isInsideDiamond(r, c) || val ==="*" ){
+                cell.classList.add("invalid");
                 cell.disabled =  true;
                 boardEl.appendChild(cell);
                 continue;
@@ -58,10 +58,12 @@ function render(state) {
         resultTitle.textContent = "Game Over!";
         resultMessage.textContent = `Player ${state.winner} Wins!`;
         resultModal.classList.remove("hidden");
+
     } else if (state.status === "draw") {
         resultTitle.textContent = "Draw!";
         resultMessage.textContent = "Nobody Wins!";
         resultModal.classList.remove("hidden");
+
     } else {
         resultModal.classList.add("hidden");
     }
