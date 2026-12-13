@@ -1,7 +1,6 @@
 #pragma once
  
 #include "BoardGame_Framework.h"
-#include "BoardGame_Extension.h"
 #include <memory>
 #include <vector>
 

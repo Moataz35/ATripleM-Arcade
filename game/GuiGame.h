@@ -1,19 +1,21 @@
 #pragma once
 
 #include "BoardGame_Framework.h"
-#include "BoardGame_Extension.h"
 #include "Game.h"
+#include "GUI.h"
 
 template<typename T>
 class GuiGame : public Game<T> {
 protected:
-    std::shared_ptr<GUI<T>> gui;
+    std::shared_ptr<GUI> gui;
+
 public:
     GuiGame(const std::string& gameName,
             std::shared_ptr<bgf::Board<T>> board_pointer,
-            std::shared_ptr<GUI<T>> ui_pointer
+            std::array<std::shared_ptr<bgf::Player<T>>, 2> _players,
+            std::shared_ptr<GUI> gui_pointer
            )
-           : Game<T>(gameName, board_pointer, ui_pointer), gui(ui_pointer)
+           : Game<T>(gameName, board_pointer, _players, nullptr), gui(gui_pointer)
     {
         gui->connect("cppPlayerMove", [&](std::string req) -> std::string {
             return playerMove(req);
@@ -25,6 +27,7 @@ public:
         gui->render();
     }
 
+private:
     std::string playerMove(std::string requestJson) {
 
         JsonObject res;
@@ -88,5 +91,18 @@ public:
         if (p1.get_type()   != p2.get_type())   return false;
         return true;
     }
+
+    std::string stringify_status(bgf::GameStatus status) {
+    switch (status) {
+        case bgf::GameStatus::WIN:
+            return "WIN";
+        case bgf::GameStatus::DRAW:
+            return "DRAW";
+        case bgf::GameStatus::LOSE:
+            return "LOSE";
+        default:
+            return "IN PROGRESS";
+    }
+}
 
 };
