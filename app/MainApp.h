@@ -16,7 +16,7 @@ public:
      : gui(std::make_shared<GUI>("app/index.html", "Board Games")),
        game(nullptr) 
     {
-        gui->connect("cppPlayGame", [&](std::string req) {
+        gui->connectUIeditor("cppPlayGame", [&](std::string req) {
             return changeGame(req);
         });
     }
@@ -37,11 +37,13 @@ private:
             }
 
             // change html file
-            gui->changeHtmlFile(gameFilePaths[gameID]);
+            // gui->changeHtmlFile(gameFilePaths[gameID]);
+            gui->changeHtmlFile("xo/frontend/index.html");
 
             // change game object
             GameType gameType = static_cast<GameType>(gameID);
             // game = CreateGame(gameType, gui);
+            game = std::make_shared<XOGame>(gui);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;

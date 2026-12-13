@@ -29,7 +29,7 @@ public:
         window.set_size(600, 400, WEBVIEW_HINT_NONE);
         window.set_title(windowTitle);
 
-        connect("cppChangeFile", [&](std::string req) -> std::string {
+        connectUIeditor("cppChangeFile", [&](std::string req) -> std::string {
             JsonArray arr = json::parse_array(req);
             try {
                 changeHtmlFile(arr[0].get<std::string>());
@@ -79,6 +79,13 @@ public:
             },
             nullptr
         );
+    }
+
+    /*
+        @breif Same as connect but this is for functions that manipulate the window object itself because any manipulation on the window should be done on the same thread
+    */
+    void connectUIeditor(const std::string& jsFunctionName, std::function<std::string(std::string)> cppFunction) {
+        window.bind(jsFunctionName, cppFunction);
     }
 
     void render() {
