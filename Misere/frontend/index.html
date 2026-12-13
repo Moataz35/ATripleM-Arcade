@@ -14,21 +14,30 @@
         </header>
 
         <div class="status-bar" id="status-bar">
-            Player <span id="current-player" class="player-x">X</span>'s Turn
+            Game In Progress
         </div>
 
-        <div class="board grid-3" id="board"></div>
+        <div class="board grid-3" id="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+        
+        </div>
 
         <div class="controls">
             <button class="btn" id="restart-btn">Restart Game</button>
-        </div>
-    </div>
-
-    <div class="modal hidden" id="result-modal">
-        <div class="modal-content">
-            <h2 id="result-title">Game Over!</h2>
-            <p id="result-message">Player O Wins!</p>
-            <button id="play-again-btn" class="btn">Play Again!</button>
         </div>
     </div>
 
