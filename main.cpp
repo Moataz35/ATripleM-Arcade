@@ -1,23 +1,7 @@
-// #include "json.h"
 #define NOMINMAX
-// #include "webview.h"
-#include "BoardGame_Framework.h"
-#include "EndGame.h"
-#include "XO_Game.h"
-#include "Obstacles_XO_Game.h"
-#include "memory_game.h"
-#include "misere.h"
-#include "Game.h"
-#include "FixIO.h"
-#include <string>
-#include <iostream>
-#include <optional>
-#include <memory>
-#include <vector>
-#include <format>
+#include "MainApp.h"
 #include <source_location>
 #include <filesystem>
-#define share std::make_shared
 namespace fs = std::filesystem;
 
 fs::path getSourceDirectory();
@@ -25,6 +9,9 @@ fs::path getSourceDirectory();
 
 int main() {
     rootDirectory = getSourceDirectory();
+    
+    MainApp app;
+    app.run();
     
     return 0;
 }

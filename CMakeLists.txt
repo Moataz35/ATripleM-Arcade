@@ -10,6 +10,7 @@ include_directories(
     "game/"
     "memory_game/backend/"
     "Misere/backend/"
+    "app/"
 )
 
 add_executable(

@@ -6,6 +6,17 @@
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
+#include <vector>
+
+enum class GameType {
+    XO, OBSTACLES_XO, MEMORY_XO
+};
+
+inline std::vector<std::string> gameFilePaths = {
+    "xo/frontend/index.html",
+    "obstacles_xo/frontend/index.html",
+    "memory_game/frontend/index.html"
+};
 
 class XOGame : public GuiGame<char> {
 public:
