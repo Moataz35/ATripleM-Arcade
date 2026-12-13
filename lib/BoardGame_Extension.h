@@ -2,6 +2,7 @@
 
 #include "BoardGame_Framework.h"
 #include "webview.h"
+#include "json.h"
 #include <memory>
 #include <optional>
 #include <array>
@@ -52,6 +53,17 @@ public:
 
         window.set_size(600, 400, WEBVIEW_HINT_NONE);
         window.set_title(windowTitle);
+
+        connect("cppChangeFile", [&](std::string req) -> std::string {
+            JsonArray arr = json::parse_array(req);
+            try {
+                changeHtmlFile(arr[0].get<std::string>());
+                return "{\"goodRequest\": true}";
+            }
+            catch (std::runtime_error& error) {
+                return "{\"goodRequest\": false}";
+            }
+        });
     }
 
     virtual ~GUI() = default;

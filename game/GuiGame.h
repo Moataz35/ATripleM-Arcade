@@ -2,6 +2,7 @@
 
 #include "BoardGame_Framework.h"
 #include "BoardGame_Extension.h"
+#include "Game.h"
 
 template<typename T>
 class GuiGame : public Game<T> {
