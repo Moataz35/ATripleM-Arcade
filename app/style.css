@@ -1,0 +1,181 @@
+:root {
+    --bg-deep: #0b1020;
+    --bg-surface: #131b31;
+    --bg-card: #1a2442;
+    --border-subtle: rgba(148, 163, 184, 0.18);
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    --xo-accent: #a78bfa;
+    --tic-accent: #38bdf8;
+    --radius-lg: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top, #18254a 0%, var(--bg-deep) 72%);
+    color: var(--text-primary);
+    user-select: none;
+}
+
+.launcher-shell {
+    min-height: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+}
+
+.launcher-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.arcade-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tic-accent);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 4px 12px;
+}
+
+.launcher-header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.game-card {
+    background: rgba(19, 27, 49, 0.92);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.game-card:hover {
+    transform: translateY(-3px);
+}
+
+.card-xo:hover {
+    border-color: rgba(167, 139, 250, 0.55);
+    box-shadow: 0 20px 40px rgba(139, 92, 246, 0.18);
+}
+
+.card-tic:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.18);
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.game-badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+.badge-xo {
+    background: rgba(167, 139, 250, 0.16);
+    color: var(--xo-accent);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+}
+
+.badge-tic {
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--tic-accent);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.mode-tag {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.card-body h2 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.card-body p {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.play-btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.play-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.play-btn:active {
+    transform: translateY(0);
+}
+
+.btn-xo {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.28);
+}
+
+.btn-tic {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+}
+
+@media (max-width: 520px) {
+    .games-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4x4 Moving Tic-Tac-Toe</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-badge">4x4</span>
+                <h1>Moving Tic-Tac-Toe</h1>
+            </div>
+            <div class="top-actions">
+                <button id="btn-setup" class="btn btn-ghost hidden" type="button">Setup</button>
+                <button id="btn-restart" class="btn btn-ghost hidden" type="button">Restart</button>
+                <button id="btn-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </header>
+
+        <!-- Pre-game Setup Screen -->
+        <main id="setup-screen" class="screen">
+            <section class="setup-card">
+                <div class="setup-header">
+                    <h2>Match Setup</h2>
+                    <p class="rule-summary">
+                        Select one of your pieces and slide it <strong>1 step orthogonally</strong>
+                        (up, down, left, or right) into an empty cell. First to align
+                        <strong>3 in a row</strong> wins! Draw at 100 moves.
+                    </p>
+                </div>
+
+                <form id="setup-form" class="setup-form">
+                    <div class="player-setup-grid">
+                        <div class="player-config player-x">
+                            <div class="config-title">
+                                <span class="symbol-pill symbol-x">X</span>
+                                <span>Player X (First)</span>
+                            </div>
+                            <label class="field">
+                                <span>Name</span>
+                                <input id="p1-name" type="text" maxlength="20" value="Player X" placeholder="Player X">
+                            </label>
+                            <label class="field">
+                                <span>Controller</span>
+                                <select id="p1-type">
+                                    <option value="HUMAN" selected>Human</option>
+                                    <option value="BOT">Bot (Random)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="player-config player-o">
+                            <div class="config-title">
+                                <span class="symbol-pill symbol-o">O</span>
+                                <span>Player O (Second)</span>
+                            </div>
+                            <label class="field">
+                                <span>Name</span>
+                                <input id="p2-name" type="text" maxlength="20" value="Player O" placeholder="Player O">
+                            </label>
+                            <label class="field">
+                                <span>Controller</span>
+                                <select id="p2-type">
+                                    <option value="HUMAN" selected>Human</option>
+                                    <option value="BOT">Bot (Random)</option>
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setup-footer">
+                        <button id="btn-start" class="btn btn-primary btn-lg" type="submit">Start Match</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <!-- Active Game Screen -->
+        <main id="game-screen" class="screen hidden">
+            <section class="hud">
+                <div id="card-x" class="hud-player hud-x active">
+                    <span class="symbol-pill symbol-x">X</span>
+                    <div class="hud-player-info">
+                        <span id="hud-x-name" class="hud-name">Player X</span>
+                        <span id="hud-x-type" class="hud-type">Human</span>
+                    </div>
+                </div>
+
+                <div class="hud-center">
+                    <div class="turn-pill">
+                        <span id="turn-indicator">X's Turn</span>
+                    </div>
+                    <div class="move-counter">
+                        Moves: <strong id="move-count">0</strong> / <span id="max-moves">100</span>
+                    </div>
+                </div>
+
+                <div id="card-o" class="hud-player hud-o">
+                    <span class="symbol-pill symbol-o">O</span>
+                    <div class="hud-player-info">
+                        <span id="hud-o-name" class="hud-name">Player O</span>
+                        <span id="hud-o-type" class="hud-type">Human</span>
+                    </div>
+                </div>
+            </section>
+
+            <div id="hint-banner" class="hint-banner">
+                Select one of your X pieces to see valid orthogonal moves.
+            </div>
+
+            <section class="board-stage">
+                <div id="board" class="board" role="grid" aria-label="4 by 4 Moving Tic-Tac-Toe Board">
+                    <!-- 4x4 cells generated by script.js -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- End-of-Game Modal -->
+    <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">WIN</div>
+            <h2 id="modal-title">Player X Wins!</h2>
+            <p id="modal-subtitle">Aligned 3 in a row in 12 moves.</p>
+            <div class="modal-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-change-setup" class="btn btn-ghost" type="button">Change Setup</button>
+                <button id="btn-modal-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

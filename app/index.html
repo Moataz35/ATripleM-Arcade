@@ -1,12 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <h1>Board Games</h1>
-        <button id="play">Play XO</button>
-        <script src="script.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Board Games</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="launcher-shell">
+        <header class="launcher-header">
+            <div class="logo-row">
+                <span class="arcade-pill">ATripleM Arcade</span>
+            </div>
+            <h1>Board Games</h1>
+            <p class="subtitle">Choose a game to start playing</p>
+        </header>
+
+        <main class="games-grid">
+            <article class="game-card card-xo">
+                <div class="card-top">
+                    <span class="game-badge badge-xo">3x3</span>
+                    <span class="mode-tag">Classic</span>
+                </div>
+                <div class="card-body">
+                    <h2>XO (Tic-Tac-Toe)</h2>
+                    <p>Classic 3x3 head-to-head Tic-Tac-Toe. Align three marks in a row to win.</p>
+                </div>
+                <div class="card-footer">
+                    <button id="play" class="play-btn btn-xo" type="button">Play XO</button>
+                </div>
+            </article>
+
+            <article class="game-card card-tic">
+                <div class="card-top">
+                    <span class="game-badge badge-tic">4x4</span>
+                    <span class="mode-tag">Human &amp; Bot</span>
+                </div>
+                <div class="card-body">
+                    <h2>4x4 Moving Tic-Tac-Toe</h2>
+                    <p>Slide your pieces one step orthogonally across the 4x4 board to align 3 in a row.</p>
+                </div>
+                <div class="card-footer">
+                    <button id="play-tic" class="play-btn btn-tic" type="button">Play 4x4 Moving Tic-Tac-Toe</button>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
 </html>

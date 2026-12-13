@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obstacles XO (6x6)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-badge">6x6</span>
+                <h1>Obstacles XO</h1>
+            </div>
+            <div class="top-actions">
+                <button id="btn-setup" class="btn btn-ghost hidden" type="button">Setup</button>
+                <button id="btn-restart" class="btn btn-ghost hidden" type="button">Reset Match</button>
+                <button id="btn-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </header>
+
+        <main class="game-main">
+            <section class="hud">
+                <div id="card-x" class="hud-player hud-x active">
+                    <span class="symbol-pill symbol-x">X</span>
+                    <div class="hud-player-info">
+                        <span id="hud-x-name" class="hud-name">Player 1</span>
+                        <span id="hud-x-type" class="hud-role">Human</span>
+                    </div>
+                </div>
+
+                <div class="hud-center">
+                    <div id="status" class="turn-pill">X's Turn</div>
+                    <div class="move-counter">
+                        Moves: <strong id="move-count">0</strong> · Obstacles: <strong id="obstacle-count">0</strong>
+                    </div>
+                </div>
+
+                <div id="card-o" class="hud-player hud-o">
+                    <span class="symbol-pill symbol-o">O</span>
+                    <div class="hud-player-info">
+                        <span id="hud-o-name" class="hud-name">Player 2</span>
+                        <span id="hud-o-type" class="hud-role">Human</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="rule-banner">
+                Align <strong>4 in a row</strong> to win! Every 2 moves, <strong>2 random cells</strong> become blocked obstacles.
+            </div>
+
+            <section class="board-stage">
+                <div id="board" class="board" role="grid" aria-label="6 by 6 Obstacles XO Board"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Pre-Game Setup Modal -->
+    <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div class="modal-card">
+            <div class="modal-badge info">6x6 · CONNECT 4</div>
+            <h2 id="setup-title">Obstacles XO</h2>
+            <p class="modal-desc">Place X or O on the 6x6 grid. Every round (2 moves), 2 random empty cells turn into permanent obstacles.</p>
+
+            <form id="setup-form">
+                <div class="player-setup-grid">
+                    <div class="player-config player-x">
+                        <div class="config-title">
+                            <span class="symbol-pill symbol-x">X</span>
+                            <span>Player 1 (X)</span>
+                        </div>
+                        <label class="field">
+                            <span>Name</span>
+                            <input id="p1-name" type="text" maxlength="20" value="Player 1" placeholder="Player 1">
+                        </label>
+                        <label class="field">
+                            <span>Type</span>
+                            <select id="p1-type">
+                                <option value="HUMAN" selected>Human</option>
+                                <option value="BOT">Bot (Random)</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="player-config player-o">
+                        <div class="config-title">
+                            <span class="symbol-pill symbol-o">O</span>
+                            <span>Player 2 (O)</span>
+                        </div>
+                        <label class="field">
+                            <span>Name</span>
+                            <input id="p2-name" type="text" maxlength="20" value="Player 2" placeholder="Player 2">
+                        </label>
+                        <label class="field">
+                            <span>Type</span>
+                            <select id="p2-type">
+                                <option value="HUMAN" selected>Human</option>
+                                <option value="BOT">Bot (Random)</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="btn-start" class="btn btn-primary" type="submit">Start Match</button>
+                    <button id="btn-setup-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- End-of-Game Modal -->
+    <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">VICTORY</div>
+            <h2 id="modal-title">Player 1 Wins!</h2>
+            <p id="modal-subtitle">Aligned 4 in a row!</p>
+            <div class="modal-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-modal-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

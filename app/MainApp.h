@@ -13,7 +13,7 @@ private:
 
 public:
     MainApp()
-     : gui(std::make_shared<GUI>("app/index.html", "Board Games")),
+     : gui(std::make_shared<GUI>("frontend/index.html", "Board Games")),
        game(nullptr) 
     {
         gui->connectUIeditor("cppPlayGame", [&](std::string req) {
@@ -43,6 +43,7 @@ private:
             // change game object
             GameType gameType = static_cast<GameType>(gameID);
             // game = CreateGame(gameType, gui);
+            game.reset();
             game = std::make_shared<XOGame>(gui);
         }
         catch (std::runtime_error& error) {

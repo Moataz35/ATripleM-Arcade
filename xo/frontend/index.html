@@ -3,29 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- <title>C++ App</title> -->
+    <title>XO (Tic-Tac-Toe)</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- <h1>begin</h1> -->
-    <div class="board">
-        <div class="row" data-row="0">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
-        </div>
-        <div class="row" data-row="1">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
-        </div>
-        <div class="row" data-row="2">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-badge">3x3</span>
+                <h1>XO (Tic-Tac-Toe)</h1>
+            </div>
+            <div class="top-actions">
+                <button id="btn-setup" class="btn btn-ghost hidden" type="button">Setup</button>
+                <button id="btn-restart" class="btn btn-ghost hidden" type="button">Reset Match</button>
+                <button id="btn-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </header>
+
+        <main class="game-main">
+            <section class="hud">
+                <div id="card-x" class="hud-player hud-x active">
+                    <span class="symbol-pill symbol-x">X</span>
+                    <div class="hud-player-info">
+                        <span id="hud-x-name" class="hud-name">Player 1</span>
+                        <span id="hud-x-type" class="hud-role">Human</span>
+                    </div>
+                </div>
+
+                <div class="hud-center">
+                    <div id="status" class="turn-pill">X's Turn</div>
+                    <div class="move-counter">Moves: <strong id="move-count">0</strong> / 9</div>
+                </div>
+
+                <div id="card-o" class="hud-player hud-o">
+                    <span class="symbol-pill symbol-o">O</span>
+                    <div class="hud-player-info">
+                        <span id="hud-o-name" class="hud-name">Player 2</span>
+                        <span id="hud-o-type" class="hud-role">Human</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="rule-banner">
+                Align <strong>3 matching marks</strong> horizontally, vertically, or diagonally to win.
+            </div>
+
+            <section class="board-stage">
+                <div class="board" role="grid" aria-label="3 by 3 Tic-Tac-Toe Board">
+                    <div class="row" data-row="0">
+                        <div class="col" data-col="0" role="gridcell"></div>
+                        <div class="col" data-col="1" role="gridcell"></div>
+                        <div class="col" data-col="2" role="gridcell"></div>
+                    </div>
+                    <div class="row" data-row="1">
+                        <div class="col" data-col="0" role="gridcell"></div>
+                        <div class="col" data-col="1" role="gridcell"></div>
+                        <div class="col" data-col="2" role="gridcell"></div>
+                    </div>
+                    <div class="row" data-row="2">
+                        <div class="col" data-col="0" role="gridcell"></div>
+                        <div class="col" data-col="1" role="gridcell"></div>
+                        <div class="col" data-col="2" role="gridcell"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Pre-Game Setup Modal -->
+    <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div class="modal-card">
+            <div class="modal-badge info">CLASSIC 3x3</div>
+            <h2 id="setup-title">XO (Tic-Tac-Toe)</h2>
+            <p class="modal-desc">Take turns placing X and O on the 3x3 grid. First player to align 3 in a row wins!</p>
+
+            <form id="setup-form">
+                <div class="player-setup-grid">
+                    <div class="player-config player-x">
+                        <div class="config-title">
+                            <span class="symbol-pill symbol-x">X</span>
+                            <span>Player 1 (X)</span>
+                        </div>
+                        <label class="field">
+                            <span>Name</span>
+                            <input id="p1-name" type="text" maxlength="20" value="Player 1" placeholder="Player 1">
+                        </label>
+                        <label class="field">
+                            <span>Type</span>
+                            <select id="p1-type">
+                                <option value="HUMAN" selected>Human</option>
+                                <option value="BOT">Bot (Random)</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="player-config player-o">
+                        <div class="config-title">
+                            <span class="symbol-pill symbol-o">O</span>
+                            <span>Player 2 (O)</span>
+                        </div>
+                        <label class="field">
+                            <span>Name</span>
+                            <input id="p2-name" type="text" maxlength="20" value="Player 2" placeholder="Player 2">
+                        </label>
+                        <label class="field">
+                            <span>Type</span>
+                            <select id="p2-type">
+                                <option value="HUMAN" selected>Human</option>
+                                <option value="BOT">Bot (Random)</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button id="btn-start" class="btn btn-primary" type="submit">Start Match</button>
+                    <button id="btn-setup-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+                </div>
+            </form>
         </div>
     </div>
-    <div id="status">In Progress</div>
+
+    <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">VICTORY</div>
+            <h2 id="modal-title">Player 1 Wins!</h2>
+            <p id="modal-subtitle">Aligned 3 in a row.</p>
+            <div class="modal-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-modal-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
