@@ -194,11 +194,6 @@ public:
         *this = vec;
     }
 
-    template<>
-    JsonValue(const std::vector<char>& vec) {
-        *this = vec;
-    }
-
     template<typename T>
     JsonValue& operator=(const std::vector<T>& vec) {
         cleanMemory();
@@ -333,6 +328,11 @@ private:
         }
     }
 };
+
+template<>
+JsonValue::JsonValue(const std::vector<char>& vec) {
+    *this = vec;
+}
 
 template<>
 int JsonValue::get<int>() {
