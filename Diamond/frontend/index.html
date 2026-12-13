@@ -10,25 +10,82 @@
     <div class="container">
         <header>
             <h1>Diamond Tic-Tac-Toe</h1>
-            <p class="subtitle">>Complete BOTH a line of 3 AND a line of 4 in different directions to win!</p>
+            <p class="subtitle">Complete BOTH a line of 3 AND a line of 4 in different directions to win!</p>
         </header>
 
         <div class="status-bar" id="status-bar">
-            Player <span id="current-player" class="player-x">X</span>'s Turn
+            Game In Progress!
         </div>
 
-        <div class="board grid-7" id="board"></div>
+        <div class="board grid-7" id="board">
+            <div class="row" data-row="0">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell invalid" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell invalid" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="3">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="4">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="5">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="6">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell invalid" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell invalid" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+
+        </div>
 
         <div class="controls">
             <button class="btn" id="restart-btn">Restart Game</button>
-        </div>
-    </div>
-
-    <div class="modal hidden" id="result-modal">
-        <div class="modal-content">
-            <h2 id="result-title">Game Over!</h2>
-            <p id="result-message">Player O Wins!</p>
-            <button id="play-again-btn" class="btn">Play Again!</button>
         </div>
     </div>
 

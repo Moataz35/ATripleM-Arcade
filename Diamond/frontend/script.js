@@ -1,87 +1,71 @@
-const boardEl = document.getElementById("board");
-const currentPlayerEl = document.getElementById("current-player");
-const restartBtn = document.getElementById("restart-btn");
-const resultModal = document.getElementById("result-modal");
-const resultTitle = document.getElementById("result-title");
-const resultMessage = document.getElementById("result-message");
-const playAgainBtn = document.getElementById("play-again-btn");
+const board = document.querySelector('.board');
+const statusMessage = document.querySelector('#status');
+const restartBtn = document.querySelector('#restart-btn');
 
-function isInsideDiamond(r, c) {
-    return Math.abs(r - 3) + Math.abs(c - 3) <= 3;
+async function boardClickHandler(event) {
+    if (!event.target.classList.contains('cell') || event.target.classList.contains('invalid')) {
+        return;
+    }
+
+    const child = event.target;
+    const parent = child.parentElement;
+
+    const row = Number(parent.dataset.row);
+    const col = Number(child.dataset.col);
+
+    let playerMove = await playerMove(row, col);
+    updateState(playerMove);
+    
+    const newBoard = await getUpdatedBoard();
+    updateBoard(newBoard);
 }
 
-function render(state) {
-    currentPlayerEl.textContent = state.currentPlayer;
-    currentPlayerEl.className = state.currentPlayer === "X" ? "player-x" : "player-o";
+board.addEventListener('click', boardClickHandler);
 
-    boardEl.innerHTML = "";
+restartBtn.addEventListener('click', async () => {
+    const freshBoard = await cppRestartGame();
+    updateBoard(freshBoard);
+    statusMessage.innerText = 'Game In Progress';
+    board.addEventListener('click', boardClickHandler);
+});
 
-    for (let r = 0; r < state.board.length; r++) {
-        for (let c = 0; c < state.board[r].length; c++) {
-            const val = state.board[r][c];
+//=====================================
+// Functions connected to C++
+//=====================================
 
-            const cell = document.createElement("button");
-            cell.className = "cell";
+async function playerMove(row, col) {
+    let res = await cpp_playerMove(row, col);
+    return res;
+}
 
-            if(!isInsideDiamond(r, c) || val ==="*" ){
-                cell.classList.add("invalid");
-                cell.disabled =  true;
-                boardEl.appendChild(cell);
-                continue;
-            }
+async function getUpdatedBoard() {
+    let res = await cpp_getUpdatedBoard();
+    return res;
+}
 
-            if (val === "X") {
-                cell.textContent = "X";
-                cell.classList.add("x");
-                cell.disabled = true;
-            } else if (val === "O") {
-                cell.textContent = "O";
-                cell.classList.add("o");
-                cell.disabled = true;
-            } else if(val ==="#"){
-                cell.textContent = "#";
-                cell.classList.add("hidden-mark");
-                cell.disabled = true;
-            }
+function updateBoard(newBoard) {
+    for (let i = 0; i < newBoard.length; i++) {
+        for (let j = 0; j < newBoard[0].length; j++) {
+            const cell = document.querySelector(`div[data-row='${i}'] > div[data-col='${j}']`);
+            const val = newBoard[i][j].trim();
 
-            if (state.status !== "playing") {
-                cell.disabled = true;
-            }
-
-            cell.addEventListener("click", () => handleCellClick(r, c));
-
-            boardEl.appendChild(cell);
+            cell.innerText = val;
+            cell.dataset.val = val;
         }
     }
+}
 
-    if (state.status === "win") {
-        resultTitle.textContent = "Game Over!";
-        resultMessage.textContent = `Player ${state.winner} Wins!`;
-        resultModal.classList.remove("hidden");
-
-    } else if (state.status === "draw") {
-        resultTitle.textContent = "Draw!";
-        resultMessage.textContent = "Nobody Wins!";
-        resultModal.classList.remove("hidden");
-
-    } else {
-        resultModal.classList.add("hidden");
+function updateState(stateString) {
+    if (stateString === 'IN PROGRESS') {
+        return;
     }
+
+    if (stateString === 'WIN') {
+        statusMessage.innerText = 'Win';
+    }
+    else if (stateString === 'DRAW') {
+        statusMessage.innerText = 'Draw';
+    }
+
+    board.removeEventListener('click', boardClickHandler);
 }
-
-
-async function handleCellClick(r, c) {
-    const newState = await window.cpp_makeMove(r, c);
-    render(newState);
-}
-
-async function handleRestart() {
-    const newState = await window.cpp_resetGame();
-    render(newState);
-}
-
-restartBtn.addEventListener("click", handleRestart);
-playAgainBtn.addEventListener("click", handleRestart);
-
-window.addEventListener("DOMContentLoaded", handleRestart);
-
