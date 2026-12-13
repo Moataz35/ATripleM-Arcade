@@ -316,60 +316,6 @@ public:
         throw std::runtime_error("Unsupported Type");
     }
 
-    template<>
-    int get<int>() {
-        if (type == ValueType::INT) {
-            return values.i;
-        }
-
-        throw std::runtime_error("The current JsonValue is not an integer");
-    }
-
-    template<>
-    double get<double>() {
-        if (type == ValueType::DOUBLE) {
-            return values.d;
-        }
-
-        throw std::runtime_error("The current JsonValue is not a double");
-    }
-
-    template<>
-    bool get<bool>() {
-        if (type == ValueType::BOOL) {
-            return values.b;
-        }
-
-        throw std::runtime_error("The current JsonValue is not a boolean");
-    }
-
-    template<>
-    std::string get<std::string>() {
-        if (type == ValueType::STRING) {
-            return *(values.str);
-        }
-
-        throw std::runtime_error("The current JsonValue is not a string");
-    }
-
-    template<>
-    JsonArray get<JsonArray>() {
-        if (type == ValueType::ARRAY) {
-            return *(values.array);
-        }
-
-        throw std::runtime_error("The current JsonValue is not an array");
-    }
-
-    template<>
-    JsonObject get<JsonObject>() {
-        if (type == ValueType::OBJECT) {
-            return *(values.object);
-        }
-
-        throw std::runtime_error("The current JsonValue is not an object");
-    }
-
 private:
     void cleanMemory() {
         if (type == ValueType::STRING && values.str != nullptr) {
@@ -387,6 +333,60 @@ private:
         }
     }
 };
+
+template<>
+int JsonValue::get<int>() {
+    if (type == ValueType::INT) {
+        return values.i;
+    }
+
+    throw std::runtime_error("The current JsonValue is not an integer");
+}
+
+template<>
+double JsonValue::get<double>() {
+    if (type == ValueType::DOUBLE) {
+        return values.d;
+    }
+
+    throw std::runtime_error("The current JsonValue is not a double");
+}
+
+template<>
+bool JsonValue::get<bool>() {
+    if (type == ValueType::BOOL) {
+        return values.b;
+    }
+
+    throw std::runtime_error("The current JsonValue is not a boolean");
+}
+
+template<>
+std::string JsonValue::get<std::string>() {
+    if (type == ValueType::STRING) {
+        return *(values.str);
+    }
+
+    throw std::runtime_error("The current JsonValue is not a string");
+}
+
+template<>
+JsonArray JsonValue::get<JsonArray>() {
+    if (type == ValueType::ARRAY) {
+        return *(values.array);
+    }
+
+    throw std::runtime_error("The current JsonValue is not an array");
+}
+
+template<>
+JsonObject JsonValue::get<JsonObject>() {
+    if (type == ValueType::OBJECT) {
+        return *(values.object);
+    }
+
+    throw std::runtime_error("The current JsonValue is not an object");
+}
 
 
 //=======================================================================================
