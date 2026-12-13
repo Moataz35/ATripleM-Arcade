@@ -71,10 +71,15 @@ header h1 {
 
 }
 
+
+.row {
+    display: contents;
+}
+
 .grid-3 {
     grid-template-columns: repeat(3, 95px);
     grid-template-rows: repeat(3, 95px);
-
+    gap: 10px;
 }
 
 .cell {
@@ -91,17 +96,31 @@ header h1 {
     align-items: center;
 }
 
-.cell:hover:not(:disabled) {
+.cell:hover:not([data-val="X"]):not([data-val="O"]):not[data-val="#"] {
     background-color: var(--cell-hover);
     transform: scale(1.03);
 }
 
-.cell:disabled {
+
+.cell[data-val="X"] {
+    color: var(--x-color);
     cursor: default;
 }
 
-.cell.x { color: var(--x-color); }
-.cell.o { color: var(--o-color); }
+.cell[data-val="O"] {
+    color: var(--o-color);
+    cursor: default;
+}
+
+.cell[data-val="#"] {
+    background-color: #1e1b4b;
+    border: 2px dashed var(--accent);
+    color: var(--accent);
+    cursor: default;
+}
+
+
+
 
 .btn {
     background-color: var(--accent);
@@ -117,43 +136,4 @@ header h1 {
 
 .btn::hover {
     opacity: 0.9;
-}
-
-.modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.modal.hidden {
-    display: none;
-
-}
-
-.modal-content {
-    background-color: var(--card-color);
-    padding: 2rem;
-    border-radius: 16px;
-    text-align: 300px;
-    width: 300px;
-}
-
-.modal-content h2 {
-    margin-bottom: 0.5rem;
-}
-
-.modal-content p {
-    color: var(--muted-text);
-    font-size: 1.1rem;
-    margin-bottom: 1.5rem;
-}
-
-.cell.hidden-mark {
-    background-color: #1e1b4b;
-    border: 2px dashed var(--accent);
-    color: var(--accent);
-    font-size: 2rem;
 }

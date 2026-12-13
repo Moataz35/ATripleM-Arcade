@@ -10,14 +10,32 @@
     <div class="container">
         <header>
             <h1>Memory Tic-Tac-Toe</h1>
-            <p class="subtitle">Marks hide after placement — remember where you played to get 3 in a row!</p>
+            <p class="subtitle">Marks hide as # after placement — remember your moves to get 3 in a row!</p>
         </header>
 
         <div class="status-bar" id="status-bar">
-            Player <span id="current-player" class="player-x">X</span>'s Turn
+            Game In Progress!
         </div>
 
-        <div class="board grid-3" id="board"></div>
+
+
+        <div class="board grid-3" id="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+        </div>
 
         <div class="controls">
             <button class="btn" id="restart-btn">Restart Game</button>
