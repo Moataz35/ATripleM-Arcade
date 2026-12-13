@@ -208,20 +208,6 @@ public:
         return *this;
     }
 
-    template<>
-    JsonValue& operator=(const std::vector<char>& vec) {
-        cleanMemory();
-        values.array = new JsonArray(vec.size());
-
-        JsonArray& original = *(values.array);
-        for (int i = 0; i < original.size(); i++) {
-            original[i] = std::string(1, vec[i]);
-        }
-
-        type = ValueType::ARRAY;
-        return *this;
-    }
-
     JsonValue operator[](const std::string& key) {
         if (type != ValueType::OBJECT) {
             throw std::runtime_error("The current JsonValue is not an object");
@@ -328,6 +314,20 @@ private:
         }
     }
 };
+
+template<>
+JsonValue& JsonValue::operator=(const std::vector<char>& vec) {
+    cleanMemory();
+    values.array = new JsonArray(vec.size());
+
+    JsonArray& original = *(values.array);
+    for (int i = 0; i < original.size(); i++) {
+        original[i] = std::string(1, vec[i]);
+    }
+
+    type = ValueType::ARRAY;
+    return *this;
+}
 
 template<>
 JsonValue::JsonValue(const std::vector<char>& vec) {
