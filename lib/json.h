@@ -60,6 +60,8 @@ public:
     }
 
     JsonValue(const JsonValue& otherValue) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = otherValue;
     }
 
@@ -69,34 +71,50 @@ public:
     }
 
     JsonValue(const int& x) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = x;
     }
 
     JsonValue(const double& d) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = d;
     }
 
     JsonValue(const bool& b) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = b;
     }
 
     JsonValue(const std::string& s) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = s;
     }
 
     JsonValue(const char* cString) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this  = cString;
     }
 
     JsonValue(const std::vector<JsonValue>& vec) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = vec;
     }
 
     JsonValue(const std::unordered_map<std::string, JsonValue>& mp) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = mp;
     }
 
     JsonValue(std::initializer_list<JsonValue> list) {
+        type = ValueType::NOVALUE;
+        values.i = 0;
         *this = list;
     }
 

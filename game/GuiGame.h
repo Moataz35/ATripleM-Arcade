@@ -17,9 +17,13 @@ public:
            )
            : Game<T>(gameName, board_pointer, _players, nullptr), gui(gui_pointer)
     {
-        gui->connect("cppPlayerMove", [&](std::string req) -> std::string {
+        gui->connect("cppPlayerMove", [this](std::string req) -> std::string {
             return playerMove(req);
         });
+    }
+
+    ~GuiGame() {
+        gui->disconnect("cppPlayerMove");
     }
 
     void play() override {
@@ -34,11 +38,15 @@ private:
         bool goodRequest = true;
         try {
             JsonArray arr = json::parse_array(requestJson);
+            if (arr.size() < 2) {
+                throw std::runtime_error("Invalid Arguments");
+            }
             int row = arr[0].get<int>();
             int column = arr[1].get<int>();
 
-            char symbol = this->engine.get_current_player().get_symbol();
-            bool moveStatus = this->engine.submit_move(bgf::Move<char>(row, column, symbol));
+            const bgf::Player<T>& currentPlayer = this->engine.get_current_player();
+            T symbol = this->engine.get_current_player().get_symbol();
+            bool moveStatus = this->engine.submit_move(bgf::Move<T>(row, column, symbol));
 
             if (!moveStatus) {
                 throw std::runtime_error("Invalid Move");
@@ -53,7 +61,6 @@ private:
                 {"gameBoard", gameBoard}
             };
 
-            const bgf::Player<T>& currentPlayer = this->engine.get_current_player();
             if (gameStatus == bgf::GameStatus::WIN) {
                 res.insert({"winner", currentPlayer.get_name()});
             }

@@ -88,6 +88,10 @@ public:
         window.bind(jsFunctionName, cppFunction);
     }
 
+    void disconnect(const std::string& jsFunctionName) {
+        window.unbind(jsFunctionName);
+    }
+
     void render() {
         window.run();
     }
