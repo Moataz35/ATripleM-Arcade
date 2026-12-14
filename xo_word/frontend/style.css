@@ -1,0 +1,70 @@
+.letter-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.letter-bar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.letter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 0.8rem;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-primary);
+}
+
+.letter-chip.p1 { color: var(--x-color); border-color: var(--x-color); background: var(--x-tint); }
+.letter-chip.p2 { color: var(--o-color); border-color: var(--o-color); background: var(--o-tint); }
+
+.letter-pad {
+    display: grid;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.letter-key {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-hairline);
+    border-radius: 4px;
+    height: 26px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 120ms var(--ease-snap), background-color 120ms var(--ease-snap), transform 100ms var(--ease-snap);
+}
+
+.letter-key:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+.letter-key:active:not(:disabled) { transform: scale(0.94); }
+.letter-key:disabled { opacity: 0.4; cursor: default; }
+.letter-key.active.p1 { background: var(--x-tint); border-color: var(--x-color); color: var(--x-color); }
+.letter-key.active.p2 { background: var(--o-tint); border-color: var(--o-color); color: var(--o-color); }
+
+.cell.pending-cell { border-style: dashed; border-color: var(--x-color); background: var(--x-tint); }
+.cell.word-p1 { color: var(--x-color); }
+.cell.word-p2 { color: var(--o-color); }
+.mini-grid span.word-win { background: var(--x-tint); border-color: var(--x-color); color: var(--x-color); }
+
+@media (max-width: 540px) {
+    .letter-pad { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+}

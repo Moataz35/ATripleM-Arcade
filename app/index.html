@@ -1,12 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <h1>Board Games</h1>
-        <button id="play">Play XO</button>
-        <script src="script.js"></script>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATripleM Arcade</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../xo_word/frontend/style.css">
+    <link rel="stylesheet" href="../xo55/frontend/style.css">
+</head>
+<body>
+    <div class="arcade-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <img class="brand-logo" src="logo.jpeg" alt="ATripleM Arcade logo">
+                <span class="arcade-tag">ATripleM</span>
+                <h1 id="page-title">Board Games</h1>
+            </div>
+            <div class="top-actions">
+                <button id="btn-all-games" class="btn btn-secondary hidden" type="button">← Back to Menu</button>
+                <button id="btn-reset" class="btn btn-ghost hidden" type="button">Reset</button>
+            </div>
+        </header>
+
+        <section id="hub-view" class="hub-view">
+            <div id="games-grid" class="games-grid"></div>
+        </section>
+
+        <section id="play-view" class="play-view hidden">
+            <nav id="game-tabs" class="game-tabs" aria-label="Switch Game"></nav>
+
+            <form id="setup-bar" class="setup-bar">
+                <div class="setup-player">
+                    <span id="setup-p1-badge" class="symbol-pill symbol-x">X</span>
+                    <input id="p1-name" type="text" maxlength="18" value="Player 1" placeholder="Player 1">
+                    <select id="p1-type">
+                        <option value="HUMAN" selected>Human</option>
+                        <option value="BOT">Bot</option>
+                    </select>
+                </div>
+                <div class="setup-player">
+                    <span id="setup-p2-badge" class="symbol-pill symbol-o">O</span>
+                    <input id="p2-name" type="text" maxlength="18" value="Player 2" placeholder="Player 2">
+                    <select id="p2-type">
+                        <option value="HUMAN" selected>Human</option>
+                        <option value="BOT">Bot</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" type="submit">Start</button>
+            </form>
+
+            <section class="hud">
+                <div id="card-x" class="hud-player hud-x active">
+                    <span id="hud-x-badge" class="symbol-pill symbol-x">X</span>
+                    <div class="hud-player-info">
+                        <span id="hud-x-name" class="hud-name">Player 1</span>
+                        <span id="hud-x-type" class="hud-role">Human</span>
+                    </div>
+                    <span id="hud-x-score" class="hud-score hidden">0</span>
+                </div>
+                <div class="hud-center">
+                    <div id="turn-pill" class="turn-pill">Turn</div>
+                    <div id="move-meta" class="move-counter">Moves: 0</div>
+                </div>
+                <div id="card-o" class="hud-player hud-o">
+                    <span id="hud-o-badge" class="symbol-pill symbol-o">O</span>
+                    <div class="hud-player-info">
+                        <span id="hud-o-name" class="hud-name">Player 2</span>
+                        <span id="hud-o-type" class="hud-role">Human</span>
+                    </div>
+                    <span id="hud-o-score" class="hud-score hidden">0</span>
+                </div>
+            </section>
+
+            <div id="rule-banner" class="rule-banner"></div>
+            <div id="game-controls" class="hidden"></div>
+
+            <section class="board-stage">
+                <div id="board" class="board" role="grid" aria-label="Active Game Board"></div>
+            </section>
+        </section>
+    </div>
+
+    <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">RESULT</div>
+            <h2 id="modal-title">Winner</h2>
+            <p id="modal-subtitle"></p>
+            <div class="modal-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-modal-hub" class="btn btn-secondary" type="button">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="core.js"></script>
+    <script src="../xo/frontend/script.js"></script>
+    <script src="../Tic-Tac/frontend/script.js"></script>
+    <script src="../Misere/frontend/script.js"></script>
+    <script src="../obstacles_xo/frontend/script.js"></script>
+    <script src="../memory_game/frontend/script.js"></script>
+    <script src="../Pyramid/frontend/script.js"></script>
+    <script src="../xo_word/frontend/script.js"></script>
+    <script src="../xo55/frontend/script.js"></script>
+    <script src="script.js"></script>
+</body>
 </html>

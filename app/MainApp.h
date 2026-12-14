@@ -44,6 +44,7 @@ private:
             // change game object
             GameType gameType = static_cast<GameType>(gameID);
             // game = CreateGame(gameType, gui);
+            game.reset();
             game = std::make_shared<XOGame>(gui);
         }
         catch (std::runtime_error& error) {

@@ -1,0 +1,2 @@
+.cell.selectable { cursor: pointer; }
+.cell.selectable:hover { border-color: var(--border-strong); background: var(--bg-hover); }

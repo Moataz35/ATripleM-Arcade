@@ -1,0 +1,36 @@
+.board.size-5 {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: min(350px, 58vh, 93vw);
+}
+
+.board.size-5 .cell {
+    font-size: clamp(1.15rem, 3.2vw, 1.55rem);
+    border-radius: 5px;
+}
+
+.mini-5 {
+    grid-template-columns: repeat(5, 14px);
+    grid-template-rows: repeat(5, 14px);
+    gap: 3px;
+}
+
+.mini-5 span {
+    font-size: 0.54rem;
+}
+
+.hud-score {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-hairline);
+}
+
+.hud-x .hud-score { color: var(--x-color); border-color: rgba(245, 158, 11, 0.35); }
+.hud-o .hud-score { color: var(--o-color); border-color: rgba(16, 185, 129, 0.35); }
+
+.cell.seq-x { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); }
+.cell.seq-o { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
