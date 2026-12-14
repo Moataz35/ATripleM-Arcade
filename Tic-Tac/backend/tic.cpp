@@ -3,8 +3,6 @@
 #include <iostream>
 #include <limits>
 
-// ==================== TicBoard ====================
-
 TicBoard::TicBoard()
     : bgf::Board<char>(4, 4, BLANK) {
     board[0] = { 'O', 'X', 'O', 'X' };

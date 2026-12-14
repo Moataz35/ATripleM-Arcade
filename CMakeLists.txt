@@ -12,6 +12,7 @@ include_directories(
     "Misere/backend/"
     "Tic-Tac/"
     "Tic-Tac/backend/"
+    "Pyramid/backend/"
     "app/"
 )
 
@@ -23,6 +24,7 @@ add_executable(
     "memory_game/backend/memory_game.cpp"
     "Misere/backend/misere.cpp"
     "Tic-Tac/backend/tic.cpp"
+    "Pyramid/backend/Pyramid.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

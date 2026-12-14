@@ -66,8 +66,27 @@ const GAME_META = {
         maxMoves: 9,
         rule: "Placed marks are hidden as '?' tiles immediately. Remember positions to align 3 in a row!",
         danger: false
+    },
+    pyramid: {
+        title: "Pyramid Tic-Tac-Toe",
+        size: 3,
+        maxMoves: 9,
+        rule: "Align 3 matching marks along any row or diagonal of the 1-3-5 pyramid.",
+        danger: false
     }
 };
+
+const PYRAMID_WALL = "#";
+const PYRAMID_LAYOUT = [[2], [1, 2, 3], [0, 1, 2, 3, 4]];
+const PYRAMID_LINES = [
+    [[0, 2], [1, 2], [2, 2]],
+    [[0, 2], [1, 1], [2, 0]],
+    [[0, 2], [1, 3], [2, 4]],
+    [[1, 1], [1, 2], [1, 3]],
+    [[2, 0], [2, 1], [2, 2]],
+    [[2, 1], [2, 2], [2, 3]],
+    [[2, 2], [2, 3], [2, 4]]
+];
 
 const state = {
     gameId: null,
@@ -130,6 +149,13 @@ function createInitialBoard(gameId) {
             ["X", "O", "X", "O"]
         ];
     }
+    if (gameId === "pyramid") {
+        return [
+            [PYRAMID_WALL, PYRAMID_WALL, " ", PYRAMID_WALL, PYRAMID_WALL],
+            [PYRAMID_WALL, " ", " ", " ", PYRAMID_WALL],
+            [" ", " ", " ", " ", " "]
+        ];
+    }
     const size = GAME_META[gameId].size;
     return Array.from({ length: size }, () => Array(size).fill(" "));
 }
@@ -161,8 +187,27 @@ function startMatch() {
 }
 
 function buildBoardGrid(size) {
-    boardEl.className = `board size-${size}`;
     boardEl.innerHTML = "";
+
+    if (state.gameId === "pyramid") {
+        boardEl.className = "board pyramid";
+        PYRAMID_LAYOUT.forEach((columns, r) => {
+            const rowEl = document.createElement("div");
+            rowEl.className = "pyramid-row";
+            columns.forEach((c) => {
+                const cell = document.createElement("div");
+                cell.className = "cell";
+                cell.dataset.row = String(r);
+                cell.dataset.col = String(c);
+                cell.setAttribute("role", "gridcell");
+                rowEl.appendChild(cell);
+            });
+            boardEl.appendChild(rowEl);
+        });
+        return;
+    }
+
+    boardEl.className = `board size-${size}`;
     for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
             const cell = document.createElement("div");
@@ -173,6 +218,10 @@ function buildBoardGrid(size) {
             boardEl.appendChild(cell);
         }
     }
+}
+
+function findPyramidLine(matrix, symbol) {
+    return PYRAMID_LINES.find((line) => line.every(([r, c]) => matrix[r][c] === symbol)) || [];
 }
 
 function render() {
@@ -353,6 +402,16 @@ function applyPlacementMove(r, c) {
             finishMatch("DRAW", "DRAW", "It's a Draw!", "All 9 cells filled with no 3-in-a-row.");
             return;
         }
+    } else if (state.gameId === "pyramid") {
+        const winLine = findPyramidLine(state.board, active.symbol);
+        if (winLine.length > 0) {
+            finishMatch("WIN", "VICTORY", `${active.name} (${active.symbol}) Wins!`, `Aligned 3 in a row in ${state.nMoves} moves.`, winLine, "win-cell");
+            return;
+        }
+        if (state.nMoves >= 9) {
+            finishMatch("DRAW", "DRAW", "It's a Draw!", "All 9 cells filled with no winner.");
+            return;
+        }
     } else {
         // xo or memory
         const winLine = findLine(state.board, active.symbol, 3);
@@ -411,10 +470,9 @@ function maybeTriggerBot() {
                 applyTicSlideMove(m.fx, m.fy, m.x, m.y);
             }
         } else {
-            const size = GAME_META[state.gameId].size;
             const valid = [];
-            for (let r = 0; r < size; r++) {
-                for (let c = 0; c < size; c++) {
+            for (let r = 0; r < state.board.length; r++) {
+                for (let c = 0; c < state.board[r].length; c++) {
                     if (state.board[r][c] === " ") valid.push([r, c]);
                 }
             }
