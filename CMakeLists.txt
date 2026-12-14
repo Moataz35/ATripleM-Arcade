@@ -11,6 +11,7 @@ include_directories(
     "memory_game/backend/"
     "Misere/backend/"
     "app/"
+    "xo55/backend/"
 )
 
 add_executable(
@@ -20,9 +21,14 @@ add_executable(
     "obstacles_xo/backend/Obstacles_XO_Game.cpp"
     "memory_game/backend/memory_game.cpp"
     "Misere/backend/misere.cpp"
+    "xo55/backend/XO55.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+if(MSVC)
+    target_compile_options(BoardGames PRIVATE /FC)
+endif()
 
 # Platform-specific dependencies handling
 if(WIN32)
@@ -30,6 +36,8 @@ if(WIN32)
     # CMake handles subsystems, ensure you linkole32, shell32, etc., if needed.
     # WebView2 loader headers/libs are required by webview.h on Windows.
     target_compile_definitions(BoardGames PRIVATE UNICODE _UNICODE)
+    target_link_libraries(BoardGames PRIVATE version)
+    target_link_libraries(BoardGames PRIVATE shlwapi.lib)
 elseif(APPLE)
     # macOS uses Cocoa and WebKit frameworks
     target_link_libraries(BoardGames PRIVATE 
