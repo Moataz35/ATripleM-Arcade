@@ -1,7 +1,10 @@
-#include "BoardGame_Framework.h"
-#include "XO_Game.h"
-#include "Infinity_XO_Game.h"
-#include <iostream>
+#define NOMINMAX
+#include "MainApp.h"
+#include <source_location>
+#include <filesystem>
+namespace fs = std::filesystem;
+
+fs::path getSourceDirectory();
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
@@ -22,35 +25,16 @@ void play_Infiniy_xo(){
 }
 
 int main() {
-    while (true) {
-        std::cout << "\n==============================\n"
-            << "   FCAI Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "2. Infinity X-O (3x3)\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
-
-        int choice;
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            continue;
-        }
-
-        if (choice == 0) break;
-
-        switch (choice) {
-        case 1:
-            play_xo();
-            break;
-        case 2:
-            play_Infiniy_xo();
-            break;
-        default:
-            std::cout << "Invalid choice. Try again.\n";
-            break;
-        }
-    }
+    rootDirectory = getSourceDirectory();
+    
+    MainApp app;
+    app.run();
+    
     return 0;
+}
+
+fs::path getSourceDirectory() {
+    auto sourcePath = std::source_location::current().file_name();
+    auto parentPath = fs::path(sourcePath).parent_path();
+    return parentPath;
 }
