@@ -282,7 +282,7 @@ async function backToMenu() {
     if (typeof window.cppChangeFile === "function") {
         await window.cppChangeFile("app/index.html");
     } else {
-        window.location.href = "../../frontend/index.html";
+        window.location.href = "../../app/index.html";
     }
 }
 

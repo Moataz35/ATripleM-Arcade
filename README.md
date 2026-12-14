@@ -59,8 +59,7 @@ Every game supports two players with configurable names and **Human** or **Bot**
 ATripleM-Arcade/
 ├── main.cpp                 # Program entry point
 ├── CMakeLists.txt           # Build configuration
-├── app/                     # Application shell (MainApp + launcher UI)
-├── frontend/                # Main multi-game UI used at runtime
+├── app/                     # Application shell (MainApp) + main multi-game UI
 ├── game/                    # GUI wrapper and game base classes
 │   ├── GUI.h                # webview wrapper + JS bindings
 │   ├── Game.h               # Base game interface

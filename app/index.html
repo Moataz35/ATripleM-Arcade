@@ -3,48 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Board Games</title>
+    <title>ATripleM Arcade</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="launcher-shell">
-        <header class="launcher-header">
-            <div class="logo-row">
-                <span class="arcade-pill">ATripleM Arcade</span>
+    <div class="arcade-shell">
+        <header class="top-bar">
+            <div class="brand">
+                <svg class="brand-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="1" y="1" width="6" height="6" rx="1" stroke="#F59E0B" stroke-width="1.5"/>
+                    <rect x="11" y="1" width="6" height="6" rx="1" stroke="#2A2D36" stroke-width="1.5" fill="#1C1E24"/>
+                    <rect x="1" y="11" width="6" height="6" rx="1" stroke="#2A2D36" stroke-width="1.5" fill="#1C1E24"/>
+                    <rect x="11" y="11" width="6" height="6" rx="1" stroke="#10B981" stroke-width="1.5"/>
+                </svg>
+                <span class="arcade-tag">ATripleM</span>
+                <h1 id="page-title">Board Games</h1>
             </div>
-            <h1>Board Games</h1>
-            <p class="subtitle">Choose a game to start playing</p>
+            <div class="top-actions">
+                <button id="btn-all-games" class="btn btn-secondary hidden" type="button">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    All Games
+                </button>
+                <button id="btn-reset" class="btn btn-ghost hidden" type="button">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M2.5 8A5.5 5.5 0 1 1 4.1 11.9M2.5 4.5V8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Reset
+                </button>
+            </div>
         </header>
 
-        <main class="games-grid">
-            <article class="game-card card-xo">
-                <div class="card-top">
-                    <span class="game-badge badge-xo">3x3</span>
-                    <span class="mode-tag">Classic</span>
-                </div>
-                <div class="card-body">
-                    <h2>XO (Tic-Tac-Toe)</h2>
-                    <p>Classic 3x3 head-to-head Tic-Tac-Toe. Align three marks in a row to win.</p>
-                </div>
-                <div class="card-footer">
-                    <button id="play" class="play-btn btn-xo" type="button">Play XO</button>
-                </div>
-            </article>
+        <!-- Hub View: Choose Any of the 6 Games -->
+        <section id="hub-view" class="hub-view">
+            <div class="games-grid">
+                <article class="game-card" data-game="xo">
+                    <div class="card-top">
+                        <span class="grid-badge">3x3</span>
+                        <span class="tag-mono">CLASSIC</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-grid mini-3">
+                            <span class="x">X</span><span></span><span class="o">O</span>
+                            <span></span><span class="x">X</span><span></span>
+                            <span class="o">O</span><span></span><span class="x">X</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>Classic XO</h2>
+                        <p>Standard 3x3 grid. Align 3 matching marks in any line to win.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
 
-            <article class="game-card card-tic">
-                <div class="card-top">
-                    <span class="game-badge badge-tic">4x4</span>
-                    <span class="mode-tag">Human &amp; Bot</span>
+                <article class="game-card" data-game="tic">
+                    <div class="card-top">
+                        <span class="grid-badge">4x4</span>
+                        <span class="tag-mono">SLIDING</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-grid mini-4">
+                            <span class="o">O</span><span class="x">X</span><span class="o">O</span><span class="x">X</span>
+                            <span></span><span class="move-hint"></span><span></span><span></span>
+                            <span></span><span></span><span></span><span></span>
+                            <span class="x">X</span><span class="o">O</span><span class="x">X</span><span class="o">O</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>4x4 Moving XO</h2>
+                        <p>Slide pieces 1 step orthogonally into empty cells to align 3.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
+
+                <article class="game-card" data-game="misere">
+                    <div class="card-top">
+                        <span class="grid-badge">3x3</span>
+                        <span class="tag-mono danger">INVERSE</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-grid mini-3">
+                            <span class="x">X</span><span class="o">O</span><span></span>
+                            <span></span><span class="x">X</span><span class="o">O</span>
+                            <span class="o">O</span><span></span><span class="x warn">X</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>Misere XO</h2>
+                        <p>Completing 3 in a row loses immediately. Force your opponent.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
+
+                <article class="game-card" data-game="obstacles">
+                    <div class="card-top">
+                        <span class="grid-badge">6x6</span>
+                        <span class="tag-mono">OBSTACLES</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-grid mini-4">
+                            <span class="x">X</span><span></span><span class="obs"></span><span></span>
+                            <span></span><span class="o">O</span><span></span><span class="x">X</span>
+                            <span class="obs"></span><span></span><span class="o">O</span><span></span>
+                            <span></span><span class="x">X</span><span></span><span class="obs"></span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>Obstacles XO</h2>
+                        <p>Align 4 in a row while 2 random cells lock every round.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
+
+                <article class="game-card" data-game="memory">
+                    <div class="card-top">
+                        <span class="grid-badge">3x3</span>
+                        <span class="tag-mono">HIDDEN</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-grid mini-3">
+                            <span class="mem">?</span><span></span><span class="mem">?</span>
+                            <span></span><span class="mem">?</span><span></span>
+                            <span class="mem">?</span><span class="mem">?</span><span></span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>Memory XO</h2>
+                        <p>Placed marks are hidden as mystery tiles until the match ends.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
+
+                <article class="game-card" data-game="pyramid">
+                    <div class="card-top">
+                        <span class="grid-badge">3×5</span>
+                        <span class="tag-mono">PYRAMID</span>
+                    </div>
+                    <div class="card-preview" aria-hidden="true">
+                        <div class="mini-pyramid">
+                            <div class="mini-row"><span class="x">X</span></div>
+                            <div class="mini-row"><span></span><span class="o">O</span><span></span></div>
+                            <div class="mini-row"><span class="o">O</span><span></span><span class="x">X</span><span></span><span class="o">O</span></div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h2>Pyramid XO</h2>
+                        <p>Place marks on a 1-3-5 pyramid. Align 3 along a row or diagonal to win.</p>
+                    </div>
+                    <button class="launch-btn" type="button">Open Board</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- Single-Page Active Game View -->
+        <section id="play-view" class="play-view hidden">
+            <nav class="game-tabs" aria-label="Switch Game">
+                <button class="tab-btn" data-game="xo" type="button">Classic XO</button>
+                <button class="tab-btn" data-game="tic" type="button">4x4 Moving</button>
+                <button class="tab-btn" data-game="misere" type="button">Misere XO</button>
+                <button class="tab-btn" data-game="obstacles" type="button">Obstacles XO</button>
+                <button class="tab-btn" data-game="memory" type="button">Memory XO</button>
+                <button class="tab-btn" data-game="pyramid" type="button">Pyramid XO</button>
+            </nav>
+
+            <form id="setup-bar" class="setup-bar">
+                <div class="setup-player">
+                    <span class="symbol-badge symbol-x">X</span>
+                    <input id="p1-name" type="text" maxlength="18" value="Player 1" placeholder="Player 1">
+                    <select id="p1-type">
+                        <option value="HUMAN" selected>Human</option>
+                        <option value="BOT">Bot</option>
+                    </select>
                 </div>
-                <div class="card-body">
-                    <h2>4x4 Moving Tic-Tac-Toe</h2>
-                    <p>Slide your pieces one step orthogonally across the 4x4 board to align 3 in a row.</p>
+                <div class="setup-player">
+                    <span class="symbol-badge symbol-o">O</span>
+                    <input id="p2-name" type="text" maxlength="18" value="Player 2" placeholder="Player 2">
+                    <select id="p2-type">
+                        <option value="HUMAN" selected>Human</option>
+                        <option value="BOT">Bot</option>
+                    </select>
                 </div>
-                <div class="card-footer">
-                    <button id="play-tic" class="play-btn btn-tic" type="button">Play 4x4 Moving Tic-Tac-Toe</button>
+                <button class="btn btn-primary" type="submit">Start</button>
+            </form>
+
+            <section class="hud">
+                <div id="card-x" class="hud-player hud-x active">
+                    <span class="symbol-badge symbol-x">X</span>
+                    <div class="hud-player-info">
+                        <span id="hud-x-name" class="hud-name">Player 1</span>
+                        <span id="hud-x-type" class="hud-role">Human</span>
+                    </div>
                 </div>
-            </article>
-        </main>
+
+                <div class="hud-center">
+                    <div id="turn-pill" class="turn-pill">X's Turn</div>
+                    <div id="move-meta" class="move-counter">0 / 9</div>
+                </div>
+
+                <div id="card-o" class="hud-player hud-o">
+                    <span class="symbol-badge symbol-o">O</span>
+                    <div class="hud-player-info">
+                        <span id="hud-o-name" class="hud-name">Player 2</span>
+                        <span id="hud-o-type" class="hud-role">Human</span>
+                    </div>
+                </div>
+            </section>
+
+            <div id="rule-banner" class="rule-banner">Rule hint</div>
+
+            <section class="board-stage">
+                <div id="board" class="board" role="grid" aria-label="Active Game Board"></div>
+            </section>
+        </section>
+    </div>
+
+    <!-- End-of-Game Modal -->
+    <div id="end-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div id="modal-badge" class="modal-badge">RESULT</div>
+            <h2 id="modal-title">Player 1 Wins</h2>
+            <p id="modal-subtitle">Aligned 3 in a row.</p>
+            <div class="modal-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-modal-hub" class="btn btn-secondary" type="button">All Games</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>

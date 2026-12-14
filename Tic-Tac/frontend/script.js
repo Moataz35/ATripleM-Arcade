@@ -447,7 +447,7 @@ async function goBackToMenu() {
     } else if (typeof cppChangeFile === "function") {
         await cppChangeFile("app/index.html");
     } else {
-        window.location.href = "../../frontend/index.html";
+        window.location.href = "../../app/index.html";
     }
 }
 

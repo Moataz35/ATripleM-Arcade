@@ -13,7 +13,7 @@ private:
 
 public:
     MainApp()
-     : gui(std::make_shared<GUI>("frontend/index.html", "Board Games")),
+     : gui(std::make_shared<GUI>("app/index.html", "Board Games")),
        game(nullptr) 
     {
         gui->connectUIeditor("cppPlayGame", [&](std::string req) {
