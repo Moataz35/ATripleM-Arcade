@@ -12,8 +12,8 @@ public:
                 std::shared_ptr<bgf::Board<T>> board_pointer,
                 std::array<std::shared_ptr<bgf::Player<T>>, 2> _players,
                 std::shared_ptr<bgf::ConsoleUI<T>> ui_pointer
-               )
-               : Game<T>(gameName, board_pointer, _players, ui_pointer), ui(ui_pointer)
+                )
+                : Game<T>(gameName, board_pointer, _players, ui_pointer), ui(ui_pointer)
     {
 
     }
