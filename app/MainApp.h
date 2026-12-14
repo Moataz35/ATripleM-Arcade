@@ -1,10 +1,11 @@
 #pragma once
 
-#include "json.h"
+#include "json.hpp"
 #include "GUI.h"
 #include "Game.h"
 #include "EndGame.h"
 #include <memory>
+using json = nlohmann::json;
 
 class MainApp {
 private:
@@ -29,7 +30,7 @@ private:
     std::string changeGame(std::string requestJson) {
         bool goodRequest = true;
         try {
-            JsonArray arr = json::parse_array(requestJson);
+            json arr = json::parse(requestJson);
             int gameID = arr[0].get<int>();
 
             if (gameID >= gameFilePaths.size() || gameID < 0) {
@@ -46,9 +47,6 @@ private:
             game = std::make_shared<XOGame>(gui);
         }
         catch (std::runtime_error& error) {
-            goodRequest = false;
-        }
-        catch (InvalidJsonFormat& error) {
             goodRequest = false;
         }
 

@@ -3,6 +3,8 @@
 #include "BoardGame_Framework.h"
 #include "Game.h"
 #include "GUI.h"
+#include "json.hpp"
+using json = nlohmann::json;
 
 template<typename T>
 class GuiGame : public Game<T> {
@@ -34,10 +36,10 @@ public:
 private:
     std::string playerMove(std::string requestJson) {
 
-        JsonObject res;
+        json res;
         bool goodRequest = true;
         try {
-            JsonArray arr = json::parse_array(requestJson);
+            json arr = json::parse(requestJson);
             if (arr.size() < 2) {
                 throw std::runtime_error("Invalid Arguments");
             }
@@ -55,21 +57,16 @@ private:
             auto gameStatus = this->engine.get_status();
             auto gameBoard = this->board->get_board_matrix();
 
-            res = {
-                {"goodRequest", true},
-                {"gameStatus", stringify_status(gameStatus)},
-                {"gameBoard", gameBoard}
-            };
+            res["goodRequest"] = true;
+            res["gameStatus"] = stringify_status(gameStatus);
+            res["gameBoard"] = stringify_board(gameBoard);
 
             if (gameStatus == bgf::GameStatus::WIN) {
-                res.insert({"winner", currentPlayer.get_name()});
+                res["winner"] = currentPlayer.get_name();
             }
             else if (gameStatus == bgf::GameStatus::LOSE) {
-                res.insert({"winner", get_opponent(currentPlayer).get_name()});
+                res["winner"] = get_opponent(currentPlayer).get_name();
             }
-        }
-        catch (InvalidJsonFormat& error) {
-            goodRequest = false;
         }
         catch (std::runtime_error& error) {
             goodRequest = false;
@@ -82,7 +79,7 @@ private:
                 }
             )";
         }
-        return json::stringify(res);
+        return res.dump(4);
     }
 
     const bgf::Player<T>& get_opponent(const bgf::Player<T>& current) {
@@ -100,16 +97,31 @@ private:
     }
 
     std::string stringify_status(bgf::GameStatus status) {
-    switch (status) {
-        case bgf::GameStatus::WIN:
-            return "WIN";
-        case bgf::GameStatus::DRAW:
-            return "DRAW";
-        case bgf::GameStatus::LOSE:
-            return "LOSE";
-        default:
-            return "IN PROGRESS";
+        switch (status) {
+            case bgf::GameStatus::WIN:
+                return "WIN";
+            case bgf::GameStatus::DRAW:
+                return "DRAW";
+            case bgf::GameStatus::LOSE:
+                return "LOSE";
+            default:
+                return "IN PROGRESS";
+        }
     }
-}
+
+    std::vector<std::vector<std::string>> stringify_board(std::vector<std::vector<T>> _board) {
+        size_t rows = _board.size();
+        size_t cols = _board[0].size();
+
+        std::vector<std::vector<std::string>> newBoard(rows, std::vector<std::string>(cols, " "));
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                newBoard[i][j] = std::string(1, _board[i][j]);
+            }
+        }
+
+        return newBoard;
+    }
 
 };
