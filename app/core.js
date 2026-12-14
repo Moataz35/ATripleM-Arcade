@@ -356,13 +356,14 @@
             <div class="app-shell">
                 <header class="top-bar">
                     <div class="brand">
+                        <img class="brand-logo" src="../../app/logo.jpeg" alt="ATripleM Arcade logo">
                         <span class="brand-badge">${def.badge}</span>
                         <h1>${def.title}</h1>
                     </div>
                     <div class="top-actions">
                         <button id="btn-setup" class="btn btn-ghost hidden" type="button">Setup</button>
                         <button id="btn-restart" class="btn btn-ghost hidden" type="button">Reset Match</button>
-                        <button id="btn-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+                        <button id="btn-menu" class="btn btn-secondary" type="button">← Back to Menu</button>
                     </div>
                 </header>
                 <main class="game-main">
@@ -413,7 +414,7 @@
                         </div>
                         <div class="modal-actions">
                             <button class="btn btn-primary" type="submit">Start Match</button>
-                            <button id="btn-setup-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+                            <button id="btn-setup-menu" class="btn btn-secondary" type="button">Back to Menu</button>
                         </div>
                     </form>
                 </div>
@@ -425,7 +426,7 @@
                     <p id="modal-subtitle"></p>
                     <div class="modal-actions">
                         <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
-                        <button id="btn-modal-menu" class="btn btn-secondary" type="button">Back to Game Board</button>
+                        <button id="btn-modal-menu" class="btn btn-secondary" type="button">Back to Menu</button>
                     </div>
                 </div>
             </div>
