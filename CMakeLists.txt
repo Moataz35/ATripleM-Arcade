@@ -14,6 +14,8 @@ include_directories(
     "Tic-Tac/backend/"
     "Pyramid/backend/"
     "app/"
+    "xo55/backend/"
+    "xo_word/backend/"
 )
 
 add_executable(
@@ -25,9 +27,15 @@ add_executable(
     "Misere/backend/misere.cpp"
     "Tic-Tac/backend/tic.cpp"
     "Pyramid/backend/Pyramid.cpp"
+    "xo55/backend/XO55.cpp"
+    "xo_word/backend/XOWord.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+if(MSVC)
+    target_compile_options(BoardGames PRIVATE /FC)
+endif()
 
 # Platform-specific dependencies handling
 if(WIN32)
@@ -38,6 +46,8 @@ if(WIN32)
     if(MINGW)
         target_link_libraries(BoardGames PRIVATE version shlwapi)
     endif()
+    target_link_libraries(BoardGames PRIVATE version)
+    target_link_libraries(BoardGames PRIVATE shlwapi.lib)
 elseif(APPLE)
     # macOS uses Cocoa and WebKit frameworks
     target_link_libraries(BoardGames PRIVATE 
