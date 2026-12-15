@@ -7,6 +7,7 @@
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
 #include "Infinity_XO_Game.h"
+#include "SUS_Game.h"
 #include <vector>
 
 enum class GameType {
@@ -70,6 +71,20 @@ public:
         {
             std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
             std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
+        },
+        gui_pointer
+    ){}
+};
+
+class SUSGame : public GuiGame<char> {
+public: 
+    SUSGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "SUS" , 
+        std::make_shared<SUS_Board>() ,
+        {
+            std::make_shared<bgf::Player<char>>("Player1", 'S', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>("Player2", 'U', bgf::PlayerType::HUMAN)
         },
         gui_pointer
     ){}

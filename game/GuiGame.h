@@ -3,6 +3,7 @@
 #include "BoardGame_Framework.h"
 #include "Game.h"
 #include "GUI.h"
+#include "SUS_Game.h"
 #include "json.hpp"
 using json = nlohmann::json;
 
@@ -60,6 +61,12 @@ private:
             res["goodRequest"] = true;
             res["gameStatus"] = stringify_status(gameStatus);
             res["gameBoard"] = stringify_board(gameBoard);
+
+            auto susBoard = std::dynamic_pointer_cast<SUS_Board>(this->board);
+            if (susBoard) {
+                res["scoreS"] = susBoard->get_score_s();
+                res["scoreU"] = susBoard->get_score_u();
+            }
 
             if (gameStatus == bgf::GameStatus::WIN) {
                 res["winner"] = currentPlayer.get_name();
