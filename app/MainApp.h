@@ -39,12 +39,12 @@ private:
 
             // change html file
             // gui->changeHtmlFile(gameFilePaths[gameID]);
-            gui->changeHtmlFile("xo/frontend/index.html");
+            gui->changeHtmlFile("Infinity_xo/frontend/index.html");
 
             // change game object
             GameType gameType = static_cast<GameType>(gameID);
             // game = CreateGame(gameType, gui);
-            game = std::make_shared<XOGame>(gui);
+            game = std::make_shared<InfinityXOGame>(gui);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;

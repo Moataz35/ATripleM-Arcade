@@ -6,6 +6,7 @@
 #include "XO_Game.h"
 #include "Obstacles_XO_Game.h"
 #include "memory_game.h"
+#include "Infinity_XO_Game.h"
 #include <vector>
 
 enum class GameType {
@@ -58,4 +59,18 @@ public:
         },
         gui_pointer
       ){}
+};
+
+class InfinityXOGame : public GuiGame<char> {
+public: 
+    InfinityXOGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Infinity XO" , 
+        std::make_shared<Infinity_XO_Board>() ,
+        {
+            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
+        },
+        gui_pointer
+    ){}
 };

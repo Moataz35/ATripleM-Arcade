@@ -31,7 +31,7 @@ bool Infinity_XO_Board::update_board(const bgf::Move<char>& move) {
 }
 
 bool Infinity_XO_Board::is_win(const bgf::Player<char> &player) const{
-    int s = player.get_symbol();
+    char s = player.get_symbol();
 
     for (int i = 0; i < 3; ++i) {
         if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
