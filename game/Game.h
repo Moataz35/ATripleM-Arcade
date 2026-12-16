@@ -3,26 +3,36 @@
 #include "BoardGame_Framework.h"
 
 class IGame {
-public:
+protected:
     std::string name;
+public:
     virtual ~IGame() = default;
+    std::string getName() {
+        return name;
+    }
     virtual void play() = 0;
 };
 
 template<typename T>
 class Game : public IGame {
-private:
+protected:
     std::shared_ptr<bgf::Board<T>> board;
-    std::shared_ptr<bgf::UI<T>> ui;
+    std::array<std::shared_ptr<bgf::Player<T>>, 2> players;
+    bgf::GameEngine<T> engine;
 
 public:
-    Game(std::string gameName, std::shared_ptr<bgf::Board<T>> board_pointer,
-        std::shared_ptr<bgf::UI<T>> ui_pointer) : board(board_pointer), ui(ui_pointer) {
+    Game(const std::string& gameName,
+         std::shared_ptr<bgf::Board<T>> board_pointer,
+         std::array<std::shared_ptr<bgf::Player<T>>, 2> _players,
+         std::shared_ptr<bgf::UI<T>> ui_pointer
+        ) 
+        : board(board_pointer),
+          players(_players),
+          engine(board, _players, ui_pointer)
+    {
         name = gameName;
     }
 
-    virtual void play() {
-        bgf::GameEngine<T> engine(board, ui->setup_players(), ui);
-        engine.run();
-    }
+    virtual void play() = 0;
+   
 };

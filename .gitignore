@@ -2,3 +2,5 @@ build/
 *.exe
 test/
 testMemoryGame.cpp
+.vscode/
+command.txt
