@@ -8,16 +8,21 @@
 #include "memory_game.h"
 #include "Infinity_XO_Game.h"
 #include "SUS_Game.h"
+#include "connect4_Game.h"
 #include <vector>
 
 enum class GameType {
-    XO, OBSTACLES_XO, MEMORY_XO
+    XO, OBSTACLES_XO, MEMORY_XO , INFINITY_XO , SUS , CONNECT4
 };
 
 inline std::vector<std::string> gameFilePaths = {
     "xo/frontend/index.html",
     "obstacles_xo/frontend/index.html",
-    "memory_game/frontend/index.html"
+    "memory_game/frontend/index.html",
+    "Infinity_xo/frontend/index.html",
+    "sus/frontend/index.html",
+    "connect4/frontend/index.html",
+
 };
 
 class XOGame : public GuiGame<char> {
@@ -85,6 +90,20 @@ public:
         {
             std::make_shared<bgf::Player<char>>("Player1", 'S', bgf::PlayerType::HUMAN),
             std::make_shared<bgf::Player<char>>("Player2", 'U', bgf::PlayerType::HUMAN)
+        },
+        gui_pointer
+    ){}
+};
+
+class Connect4Game : public GuiGame<char>{
+public:
+    Connect4Game(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Connect 4" , 
+        std::make_shared<Connect4_Board>() ,
+        {
+            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
         },
         gui_pointer
     ){}

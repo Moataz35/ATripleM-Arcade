@@ -3,3 +3,4 @@ build/
 test/
 testMemoryGame.cpp
 .vscode/
+command.txt

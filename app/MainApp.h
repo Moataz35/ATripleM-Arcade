@@ -39,12 +39,12 @@ private:
 
             // change html file
             // gui->changeHtmlFile(gameFilePaths[gameID]);
-            gui->changeHtmlFile("sus/frontend/index.html");
+            gui->changeHtmlFile("connect4/frontend/index.html");
 
             // change game object
             GameType gameType = static_cast<GameType>(gameID);
             // game = CreateGame(gameType, gui);
-            game = std::make_shared<SUSGame>(gui);
+            game = std::make_shared<Connect4Game>(gui);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;
