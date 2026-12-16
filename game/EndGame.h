@@ -9,10 +9,12 @@
 #include "Infinity_XO_Game.h"
 #include "SUS_Game.h"
 #include "connect4_Game.h"
+#include "diamond.h"
+#include "misere.h"
 #include <vector>
 
 enum class GameType {
-    XO, OBSTACLES_XO, MEMORY_XO , INFINITY_XO , SUS , CONNECT4
+    XO, OBSTACLES_XO, MEMORY_XO , INFINITY_XO , SUS , CONNECT4, DIAMOND_XO, MISERE_XO
 };
 
 inline std::vector<std::string> gameFilePaths = {
@@ -22,7 +24,8 @@ inline std::vector<std::string> gameFilePaths = {
     "Infinity_xo/frontend/index.html",
     "sus/frontend/index.html",
     "connect4/frontend/index.html",
-
+    "Diamond/frontend/index.html"
+    "Misere/frontend/index.html"
 };
 
 class XOGame : public GuiGame<char> {
@@ -104,6 +107,34 @@ public:
         {
             std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
             std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
+        },
+        gui_pointer
+    ){}
+};
+
+class DiamondGame : public GuiGame<char> {
+public:
+    DiamondGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Diamond XO" ,
+        std::make_shared<DiamondBoard>(),
+        {
+            std::make_shared<bgf::Player<char>>("Player 1", 'X', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>("Player 2", 'O', bgf::PlayerType::HUMAN)
+        },
+        gui_pointer
+    ){}
+};
+
+class MisereGame : public GuiGame<char> {
+public:
+    MisereGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Misere XO" ,
+        std::make_shared<MisereBoard>(),
+        {
+            std::make_shared<bgf::Player<char>>("Player 1", 'X', bgf::PlayerType::HUMAN),
+            std::make_shared<bgf::Player<char>>("Player 2", 'O', bgf::PlayerType::HUMAN)
         },
         gui_pointer
     ){}
