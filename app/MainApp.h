@@ -5,6 +5,7 @@
 #include "Game.h"
 #include "EndGame.h"
 #include <memory>
+#include "GameFactory.h"
 using json = nlohmann::json;
 
 class MainApp {
@@ -37,14 +38,11 @@ private:
                 throw std::runtime_error("Invalid GameID. HTML file was not found");
             }
 
-            // change html file
-            // gui->changeHtmlFile(gameFilePaths[gameID]);
-            gui->changeHtmlFile("connect4/frontend/index.html");
+            gui->changeHtmlFile(gameFilePaths[gameID]);
 
-            // change game object
             GameType gameType = static_cast<GameType>(gameID);
-            // game = CreateGame(gameType, gui);
-            game = std::make_shared<Connect4Game>(gui);
+
+            game = GameFactory::createGame(gameType , gui);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;

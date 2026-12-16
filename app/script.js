@@ -1,9 +1,24 @@
-const btn = document.getElementById("play");
+﻿const gamesGrid = document.getElementById('gamesGrid');
+const statusEl = document.getElementById('status');
 
-btn.addEventListener("click", async () => {
-    const response = await cppPlayGame(0);
+gamesGrid.addEventListener('click', async (event) => {
+    const card = event.target.closest('.game-card');
+    if (!card) return;
 
-    if (!response.goodRequest) {
-        console.log("Could not change game");
+    const gameId = Number(card.dataset.gameId);
+    statusEl.textContent = '';
+
+    try {
+        const response = await cppPlayGame(gameId);
+
+        if (!response || !response.goodRequest) {
+            const message = (response && response.error) ? response.error : 'Could not open the selected game.';
+            statusEl.textContent = message;
+            console.error('Could not change game:', message);
+        }
+        // On success the backend navigates to the game's HTML page.
+    } catch (err) {
+        statusEl.textContent = 'Failed to start the game.';
+        console.error('Failed to start the game:', err);
     }
 });
