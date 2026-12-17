@@ -1,21 +1,18 @@
 #pragma once
 
 #include "BoardGame_Framework.h"
+#include <exception>
 
 class IGame {
-protected:
-    std::string name;
 public:
     virtual ~IGame() = default;
-    std::string getName() {
-        return name;
-    }
     virtual void play() = 0;
 };
 
 template<typename T>
 class Game : public IGame {
 protected:
+    std::string name;
     std::shared_ptr<bgf::Board<T>> board;
     std::array<std::shared_ptr<bgf::Player<T>>, 2> players;
     bgf::GameEngine<T> engine;
@@ -33,6 +30,20 @@ public:
         name = gameName;
     }
 
+    std::string getName() {
+        return name;
+    }
+
     virtual void play() = 0;
-   
+  
+    bool updatePlayers(std::shared_ptr<bgf::Player<T>> p1, std::shared_ptr<bgf::Player<T>> p2) {
+        if (!p1 || !p2 || p1->get_name() == p2->get_name()) {
+            return false;
+        }
+
+        players[0] = p1;
+        players[1] = p2;        
+        return true;
+    }
+    
 };

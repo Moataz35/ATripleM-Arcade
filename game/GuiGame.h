@@ -5,6 +5,7 @@
 #include "GUI.h"
 #include "SUS_Game.h"
 #include "json.hpp"
+#include <type_traits>
 using json = nlohmann::json;
 
 template<typename T>
@@ -23,10 +24,15 @@ public:
         gui->connect("cppPlayerMove", [this](std::string req) -> std::string {
             return playerMove(req);
         });
+
+        gui->connect("cppSetPlayerInfo", [this](std::string req) {
+            return setPlayerInfo(req);
+        });
     }
 
     ~GuiGame() {
         gui->disconnect("cppPlayerMove");
+        gui->disconnect("cppSetPlayerInfo");
     }
 
     void play() override {
@@ -116,7 +122,7 @@ private:
         }
     }
 
-    std::vector<std::vector<std::string>> stringify_board(std::vector<std::vector<T>> _board) {
+    std::vector<std::vector<std::string>> stringify_board(const std::vector<std::vector<T>>&  _board) {
         size_t rows = _board.size();
         size_t cols = _board[0].size();
 
@@ -131,4 +137,103 @@ private:
         return newBoard;
     }
 
+    std::string setPlayerInfo(std::string requestJson) {
+        bool goodRequest = true;
+        try {
+            json playersArray = json::parse(requestJson);
+            
+            if (playersArray.size() < 2) {
+                throw std::runtime_error("Invalid Arguments");
+            }
+
+            json p1 = playersArray[0];
+            json p2 = playersArray[1];
+
+            auto player1 = create_player(p1);
+            auto player2 = create_player(p2);
+
+            bool updated = this->updatePlayers(player1, player2);
+            
+            if (!updated) {
+                throw std::runtime_error("Invalid Players Info");
+            }
+        }
+        catch (std::exception& error) {
+            goodRequest = false;
+        }
+        
+        return goodRequest ? "{\"goodRequest\": false}" : "{\"goodRequest\": true}";
+    }
+
+    std::shared_ptr<bgf::Player<T>> create_player(json& playerObject) {
+        if (!playerObject.is_object()) {
+            return nullptr;
+        }
+
+        std::string playerName;
+        T playerSymbol = T();
+        bgf::PlayerType playerType = bgf::PlayerType::HUMAN;
+        try {
+            playerName = playerObject.value("playerName", "");
+            if (playerName.size() != 1) 
+            {
+                throw std::runtime_error("Invalid Name");
+            }
+
+            std::string type = playerObject.value("playerType", "");
+            playerType = get_player_type(type);
+
+            if (playerObject.contains("playerSymbol")) {
+                std::string symbol = playerObject.value("playerSymbol", "");
+                if (symbol.size() != 1) 
+                {
+                    throw std::runtime_error("Invalid Symbol");
+                }
+
+                char c = symbol[0];
+                if (std::is_same_v<T, int> && !isdigit(c)) {
+                    throw std::runtime_error("Invalid Symbol");
+                }
+
+                if (std::is_same_v<T, int>) {
+                    playerSymbol = c - '0';
+                }
+                else {
+                    playerSymbol = c;
+                }
+            }
+        }
+        catch (std::exception& error) {
+            return nullptr;
+        }
+
+        return create_player(playerName, playerSymbol, playerType);
+    }
+    
+    std::shared_ptr<bgf::Player<T>> create_player(const std::string& name, T symbol, bgf::PlayerType type) {
+
+        switch (type) {
+            case bgf::PlayerType::HUMAN:
+                return std::make_shared<bgf::Player<T>>(name, symbol, type);
+            
+            default:
+                return std::make_shared<bgf::RandomPlayer<T>>(name, symbol);
+        }
+    }
+
+    bgf::PlayerType get_player_type(const std::string& type) {
+        if (type == "HUMAN") {
+            return bgf::PlayerType::HUMAN;
+        }
+
+        if (type == "RANDOM") {
+            return bgf::PlayerType::RANDOM;
+        }
+
+        if (type == "AI") {
+            return bgf::PlayerType::AI;
+        }
+
+        throw std::runtime_error("Unknown player type");
+    }
 };

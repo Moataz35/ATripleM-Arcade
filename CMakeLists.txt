@@ -13,6 +13,9 @@ include_directories(
     "app/"
     "xo55/backend/"
     "xo_word/backend/"
+    "sus/backend/"
+    "Infinity_xo/backend/"
+    "connect4/backend/"
 )
 
 add_executable(
@@ -24,6 +27,9 @@ add_executable(
     "Misere/backend/misere.cpp"
     "xo55/backend/XO55.cpp"
     "xo_word/backend/XOWord.cpp"
+    "sus/backend/SUS_Game.cpp"
+    "Infinity_xo/backend/Infinity_XO_Game.cpp"
+    "connect4/backend/connect4_Game.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

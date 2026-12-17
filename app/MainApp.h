@@ -12,15 +12,25 @@ class MainApp {
 private:
     std::shared_ptr<GUI> gui;
     std::shared_ptr<IGame> game;
+    GameType currentGameType;
 
 public:
     MainApp()
      : gui(std::make_shared<GUI>("app/index.html", "Board Games")),
        game(nullptr) 
     {
-        gui->connectUIeditor("cppPlayGame", [&](std::string req) {
+        gui->connectUIeditor("cppPlayGame", [this](std::string req) {
             return changeGame(req);
         });
+
+        gui->connect("cppRestartGame", [this](std::string req) {
+            return restartGame(req);
+        });
+    }
+
+    ~MainApp() {
+        gui->disconnect("cppPlayGame");
+        gui->disconnect("cppRestartGame");
     }
 
     void run() {
@@ -49,6 +59,16 @@ private:
         }
 
         if (!goodRequest) {
+            return "{\"goodRequest\": false}";
+        }
+        return "{\"goodRequest\": true}";
+    }
+
+    std::string restartGame(std::string requestJson) {
+        try {
+            game = GameFactory::createGame(currentGameType , gui);
+        }
+        catch (std::runtime_error& error) {
             return "{\"goodRequest\": false}";
         }
         return "{\"goodRequest\": true}";
