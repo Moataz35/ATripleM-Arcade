@@ -5,17 +5,19 @@ set(CMAKE_CXX_STANDARD 20)
 
 include_directories(
     "lib/"
+    "game/"
+    "app/"
     "xo/backend/"
     "obstacles_xo/backend/"
-    "game/"
     "memory_game/backend/"
-    "Misere/backend/"
-    "app/"
-    "xo55/backend/"
-    "xo_word/backend/"
     "sus/backend/"
     "Infinity_xo/backend/"
     "connect4/backend/"
+    "Diamond/backend/"
+    "Misere/backend/"
+    "xo55/backend/"
+    "xo_word/backend/"
+    "Tic-Tac/backend/"
 )
 
 add_executable(
@@ -27,9 +29,11 @@ add_executable(
     "Misere/backend/misere.cpp"
     "xo55/backend/XO55.cpp"
     "xo_word/backend/XOWord.cpp"
-    "sus/backend/SUS_Game.cpp"
+    "Diamond/backend/diamond.cpp"
     "Infinity_xo/backend/Infinity_XO_Game.cpp"
+    "sus/backend/SUS_Game.cpp"
     "connect4/backend/connect4_Game.cpp"
+    "Tic-Tac/backend/tic.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

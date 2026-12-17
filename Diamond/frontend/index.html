@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATripleM Arcade - Diamond XO</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Diamond Tic-Tac-Toe</h1>
+            <p class="subtitle">Complete BOTH a line of 3 AND a line of 4 in different directions to win!</p>
+        </header>
+
+        <div class="status-bar" id="status-bar">
+            Game In Progress!
+        </div>
+
+        <div class="board grid-7" id="board">
+            <div class="row" data-row="0">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell invalid" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell invalid" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="3">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="4">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="5">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+            <div class="row" data-row="6">
+                <div class="cell invalid" data-col="0"></div>
+                <div class="cell invalid" data-col="1"></div>
+                <div class="cell invalid" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell invalid" data-col="4"></div>
+                <div class="cell invalid" data-col="5"></div>
+                <div class="cell invalid" data-col="6"></div>
+            </div>
+
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="restart-btn">Restart Game</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

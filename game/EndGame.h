@@ -13,11 +13,12 @@
 #include "XOWord.h"
 #include "misere.h"
 #include "tic.h"
+#include "diamond.h"
 #include <vector>
 
 enum class GameType {
-    XO, OBSTACLES_XO, MEMORY_XO, INFINITY_XO, SUS, CONNECT4,
-    XO55, XO_WORD, MISERE, TIC_TAC
+    XO, OBSTACLES_XO, MEMORY_XO , INFINITY_XO , SUS , CONNECT4, DIAMOND_XO, MISERE_XO,
+    XO55, XO_WORD, TIC_TAC
 };
 
 inline std::vector<std::string> gameFilePaths = {
@@ -27,9 +28,10 @@ inline std::vector<std::string> gameFilePaths = {
     "Infinity_xo/frontend/index.html",
     "sus/frontend/index.html",
     "connect4/frontend/index.html",
+    "Diamond/frontend/index.html"
+    "Misere/frontend/index.html"
     "xo55/frontend/index.html",
     "xo_word/frontend/index.html",
-    "Misere/frontend/index.html",
     "Tic-Tac/frontend/index.html"
 };
 
@@ -106,6 +108,28 @@ public:
     ){}
 };
 
+class DiamondGame : public GuiGame<char> {
+public:
+    DiamondGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Diamond XO" ,
+        std::make_shared<DiamondBoard>(),
+        create_default_players('X', 'O'),
+        gui_pointer
+    ){}
+};
+
+class MisereGame : public GuiGame<char> {
+public:
+    MisereGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Misere Game" , 
+        std::make_shared<MisereBoard>() ,
+        create_default_players('X', 'O'),
+        gui_pointer
+    ){}
+};
+
 class XO55Game : public GuiGame<char> {
 public:
     XO55Game(std::shared_ptr<GUI> gui_pointer)
@@ -128,16 +152,6 @@ public:
     ){}
 };
 
-class MisereGame : public GuiGame<char> {
-public:
-    MisereGame(std::shared_ptr<GUI> gui_pointer)
-    : GuiGame<char>(
-        "Misere Game" , 
-        std::make_shared<MisereBoard>() ,
-        create_default_players('X', 'O'),
-        gui_pointer
-    ){}
-};
 
 class TicGame : public GuiGame<char> {
 public:
