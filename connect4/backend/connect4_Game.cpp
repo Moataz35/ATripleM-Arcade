@@ -90,3 +90,15 @@ bool Connect4_Board::is_win(const bgf::Player<char>& player) const {
 bool Connect4_Board::is_draw(const bgf::Player<char>& player) const {
     return n_moves == rows * columns && !is_win(player);
 }
+
+std::vector<bgf::Move<char>> Connect4_Board::get_valid_moves(char symbol) const {
+    std::vector<bgf::Move<char>> moves;
+    moves.reserve(COLS);
+
+    for (int col = 0; col < columns; ++col) {
+        if (nextRow[col] >= 0) {
+            moves.emplace_back(nextRow[col], col, symbol);
+        }
+    }
+    return moves;
+}

@@ -9,6 +9,11 @@ public:
     virtual void play() = 0;
 };
 
+enum class OpponentType {
+    HUMAN,
+    AI
+};
+
 template<typename T>
 class Game : public IGame {
 protected:

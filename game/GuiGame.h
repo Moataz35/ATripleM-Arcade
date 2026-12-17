@@ -76,6 +76,9 @@ private:
             }
 
             const bgf::Player<T>& currentPlayer = this->engine.get_current_player();
+            if (currentPlayer.get_type() != bgf::PlayerType::HUMAN) {
+                throw std::runtime_error("Not human's turn");
+            }
             const T symbol = symbolOverride ? *symbolOverride : currentPlayer.get_symbol();
 
             bool moveStatus = false;
@@ -92,6 +95,13 @@ private:
                 throw std::runtime_error("Invalid Move");
             }
 
+            while (this->engine.get_status() == bgf::GameStatus::IN_PROGRESS &&
+                   this->engine.get_current_player().get_type() != bgf::PlayerType::HUMAN) {
+                if (!this->engine.step_ai()) {
+                    break;
+                }
+            }
+
             const auto gameStatus = this->engine.get_status();
             const auto gameBoard = this->board->get_display_matrix();
 
@@ -105,10 +115,10 @@ private:
                 res["currentSymbol"] = std::string(1, nextPlayer.get_symbol());
             }
             else if (gameStatus == bgf::GameStatus::WIN) {
-                res["winner"] = currentPlayer.get_name();
+                res["winner"] = this->engine.get_current_player().get_name();
             }
             else if (gameStatus == bgf::GameStatus::LOSE) {
-                res["winner"] = get_opponent(currentPlayer).get_name();
+                res["winner"] = get_opponent(this->engine.get_current_player()).get_name();
             }
         }
         catch (const std::exception&) {

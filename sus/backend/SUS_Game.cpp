@@ -67,3 +67,22 @@ bool SUS_Board::is_lose(const bgf::Player<char> &player) const{
     if(n_moves != 9) return false;
     return (!is_win(player) && !is_draw(player));
 }
+
+std::vector<bgf::Move<char>> SUS_Board::get_valid_moves(char symbol) const {
+    std::vector<bgf::Move<char>> moves;
+
+    if (symbol != 'S' && symbol != 'U') {
+        return moves;
+    }
+
+    moves.reserve(rows * columns - n_moves);
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
+            if (board[i][j] == BLANK) {
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+    return moves;
+}

@@ -23,6 +23,7 @@ public:
     int count_direction(int row, int col, int dr, int dc, char symbol) const;
     bool is_win(const bgf::Player<char> &player) const override;
     bool is_draw(const bgf::Player<char> &player) const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
     
     int getNextRow(int col) const;
 

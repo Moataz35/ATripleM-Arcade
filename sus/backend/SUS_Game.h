@@ -27,6 +27,6 @@ public:
     int get_score_u() const { return scoreU; }
 
     // std::unique_ptr<bgf::Board<char>> clone() const override;
-    // std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 

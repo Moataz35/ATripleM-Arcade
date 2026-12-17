@@ -45,6 +45,20 @@ bool Infinity_XO_Board::is_win(const bgf::Player<char> &player) const{
 }
 
 
+std::vector<bgf::Move<char>> Infinity_XO_Board::get_valid_moves(char symbol) const {
+    std::vector<bgf::Move<char>> moves;
+    moves.reserve(static_cast<size_t>(rows * columns) - History.size());
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < columns; ++j) {
+            if (board[i][j] == BLANK) {
+                moves.emplace_back(i, j, symbol);
+            }
+        }
+    }
+    return moves;
+}
+
 std::array<std::shared_ptr<bgf::Player<char>>, 2> Infinity_XO_Board_UI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
