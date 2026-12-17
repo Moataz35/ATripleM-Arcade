@@ -22,7 +22,6 @@ inline std::vector<std::string> gameFilePaths = {
     "Infinity_xo/frontend/index.html",
     "sus/frontend/index.html",
     "connect4/frontend/index.html",
-
 };
 
 class XOGame : public GuiGame<char> {
