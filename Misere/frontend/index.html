@@ -3,21 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATripleM Arcade - Misere XO</title>
+    <title>Misère Tic Tac Toe</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Misere Tic-Tac-Toe</h1>
-            <p class="subtitle">Avoid making 3 in a row — if you complete a line, you LOSE!</p>
+    <main class="card">
+        <header class="header">
+            <h1>Misère Tic Tac Toe</h1>
+            <p class="subtitle">Inverse Tic-Tac-Toe on a 3x3 grid—avoid placing three of your own marks in a row, column, or diagonal. Force your opponent to complete three-in-a-row to win!</p>
         </header>
 
-        <div class="status-bar" id="status-bar">
-            Game In Progress
-        </div>
+        <div id="status">Game In Progress!</div>
 
-        <div class="board grid-3" id="board">
+        <div class="board">
             <div class="row" data-row="0">
                 <div class="cell" data-col="0"></div>
                 <div class="cell" data-col="1"></div>
@@ -33,13 +31,13 @@
                 <div class="cell" data-col="1"></div>
                 <div class="cell" data-col="2"></div>
             </div>
-        
         </div>
 
-        <div class="controls">
-            <button class="btn" id="restart-btn">Restart Game</button>
+        <div class="actions">
+            <button type="button" id="restart-btn">Restart Game</button>
+            <button type="button" id="return-btn">Main Menu</button>
         </div>
-    </div>
+    </main>
 
     <script src="script.js"></script>
 </body>

@@ -9,7 +9,7 @@ include_directories(
     "app/"
     "xo/backend/"
     "obstacles_xo/backend/"
-    "memory_game/backend/"
+    "memory_game/Backend/"
     "sus/backend/"
     "Infinity_xo/backend/"
     "connect4/backend/"
@@ -18,6 +18,7 @@ include_directories(
     "xo55/backend/"
     "xo_word/backend/"
     "Tic-Tac/backend/"
+    "Pyramid/backend/"
 )
 
 add_executable(
@@ -25,7 +26,7 @@ add_executable(
     main.cpp
     "xo/backend/XO_Game.cpp"
     "obstacles_xo/backend/Obstacles_XO_Game.cpp"
-    "memory_game/backend/memory_game.cpp"
+    "memory_game/Backend/memory_game.cpp"
     "Misere/backend/misere.cpp"
     "xo55/backend/XO55.cpp"
     "xo_word/backend/XOWord.cpp"
@@ -34,6 +35,7 @@ add_executable(
     "sus/backend/SUS_Game.cpp"
     "connect4/backend/connect4_Game.cpp"
     "Tic-Tac/backend/tic.cpp"
+    "Pyramid/backend/Pyramid.cpp"
 )
 
 target_include_directories(BoardGames PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})

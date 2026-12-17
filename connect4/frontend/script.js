@@ -1,23 +1,28 @@
 ﻿const board = document.querySelector('.board');
 const statusMessage = document.querySelector('#status');
+const restartBtn = document.querySelector('#restart-btn');
+const returnBtn = document.querySelector('#return-btn');
 
 async function boardClickHandler(event) {
-    const cell = event.target.closest('.col');
-    if (!cell) {
+    const child = event.target;
+    const parent = event.target.parentElement;
+
+    if (!child.dataset.col || !parent || !parent.dataset.row) {
         return;
     }
 
-    const row = -1; // Connect 4 uses gravity; the backend picks the lowest available row.
-    const col = Number(cell.dataset.col);
+    const row = -1;
+    const col = child.dataset.col;
 
-    let moveResponse = await cppPlayerMove(row, col);
+    let moveResponse = await cppPlayerMove(Number(row), Number(col));
 
-    if (!moveResponse || moveResponse.goodRequest == false) {
+    if (moveResponse.goodRequest == false) {
         return;
     }
 
     updateBoard(moveResponse.gameBoard);
-    updateState(moveResponse.gameStatus, moveResponse.winner);
+
+    updateState(moveResponse.gameStatus, moveResponse.winner, moveResponse);
 }
 
 board.addEventListener('click', boardClickHandler);
@@ -25,27 +30,66 @@ board.addEventListener('click', boardClickHandler);
 function updateBoard(newBoard) {
     for (let i = 0; i < newBoard.length; i++) {
         for (let j = 0; j < newBoard[0].length; j++) {
-            const cell = document.querySelector(`div[data-row='${i}'] > div[data-col='${j}']`);
+            const cell = document.querySelector(
+                `div[data-row='${i}'] > div[data-col='${j}']`
+            );
+
             cell.innerText = newBoard[i][j];
+            cell.dataset.val = newBoard[i][j].trim();
         }
     }
 }
 
-function updateState(stateString, winner) {
+function updateState(stateString, winner, moveResponse) {
     if (stateString === 'IN PROGRESS') {
-        statusMessage.innerText = 'In Progress';
+        const player = moveResponse && moveResponse.currentPlayer;
+        const symbol = moveResponse && moveResponse.currentSymbol && moveResponse.currentSymbol.trim();
+        if (player) {
+            statusMessage.innerText = symbol ? `${player}'s Turn (${symbol})` : `${player}'s Turn`;
+        }
         return;
     }
 
-    if (stateString === 'WIN') {
-        statusMessage.innerText = winner ? `${winner} Wins` : 'Win';
+    if (stateString === 'WIN' || stateString === 'LOSE') {
+        statusMessage.innerText = winner ? `${winner} Wins!` : 'Win';
+        statusMessage.classList.add('win');
     }
     else if (stateString === 'DRAW') {
         statusMessage.innerText = 'Draw';
-    }
-    else if (stateString === 'LOSE') {
-        statusMessage.innerText = winner ? `${winner} Wins` : 'Lose';
+        statusMessage.classList.add('draw');
     }
 
     board.removeEventListener('click', boardClickHandler);
 }
+
+async function restartGameHandler() {
+    if (typeof cppRestartGame === 'function') {
+        const res = await cppRestartGame();
+        if (res && res.goodRequest === false) {
+            return;
+        }
+    }
+
+    document.querySelectorAll('.cell').forEach((cell) => {
+        cell.innerText = '';
+        cell.dataset.val = '';
+    });
+
+    statusMessage.innerText = 'Game In Progress!';
+    statusMessage.classList.remove('win', 'draw');
+    board.removeEventListener('click', boardClickHandler);
+    board.addEventListener('click', boardClickHandler);
+}
+
+restartBtn.addEventListener('click', restartGameHandler);
+
+async function returnMenuHandler() {
+    if (typeof cppChangeFile === 'function') {
+        await cppChangeFile('app/index.html');
+        return;
+    }
+
+    window.location.href = '../../app/index.html';
+}
+
+returnBtn.addEventListener('click', returnMenuHandler);

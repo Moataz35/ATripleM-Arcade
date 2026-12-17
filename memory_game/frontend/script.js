@@ -1,71 +1,96 @@
 const board = document.querySelector('.board');
 const statusMessage = document.querySelector('#status');
 const restartBtn = document.querySelector('#restart-btn');
+const returnBtn = document.querySelector('#return-btn');
 
 async function boardClickHandler(event) {
-    if (!event.target.classList.contains('cell') || event.target.classList.contains('invalid')) {
+    const child = event.target;
+    const parent = event.target.parentElement;
+
+    if (!child.dataset.col || !parent || !parent.dataset.row) {
         return;
     }
 
-    const child = event.target;
-    const parent = child.parentElement;
+    const row = parent.dataset.row;
+    const col = child.dataset.col;
 
-    const row = Number(parent.dataset.row);
-    const col = Number(child.dataset.col);
+    let moveResponse = await cppPlayerMove(Number(row), Number(col));
 
-    let playerMove = await playerMove(row, col);
-    updateState(playerMove);
-    
-    const newBoard = await getUpdatedBoard();
-    updateBoard(newBoard);
+    if (moveResponse.goodRequest == false) {
+        return;
+    }
+
+    updateBoard(moveResponse.gameBoard);
+
+    updateState(moveResponse.gameStatus, moveResponse.winner, moveResponse);
 }
 
 board.addEventListener('click', boardClickHandler);
 
-restartBtn.addEventListener('click', async () => {
-    const freshBoard = await cppRestartGame();
-    updateBoard(freshBoard);
-    statusMessage.innerText = 'Game In Progress';
-    board.addEventListener('click', boardClickHandler);
-});
-
-//=====================================
-// Functions connected to C++
-//=====================================
-
-async function playerMove(row, col) {
-    let res = await cpp_playerMove(row, col);
-    return res;
-}
-
-async function getUpdatedBoard() {
-    let res = await cpp_getUpdatedBoard();
-    return res;
-}
-
 function updateBoard(newBoard) {
     for (let i = 0; i < newBoard.length; i++) {
         for (let j = 0; j < newBoard[0].length; j++) {
-            const cell = document.querySelector(`div[data-row='${i}'] > div[data-col='${j}']`);
-            const val = newBoard[i][j].trim();
+            const cell = document.querySelector(
+                `div[data-row='${i}'] > div[data-col='${j}']`
+            );
 
-            cell.innerText = val;
-            cell.dataset.val = val;
+            cell.innerText = newBoard[i][j];
+            cell.dataset.val = newBoard[i][j].trim();
         }
     }
 }
 
-function updateState(stateString) {
+function updateState(stateString, winner, moveResponse) {
     if (stateString === 'IN PROGRESS') {
+        const player = moveResponse && moveResponse.currentPlayer;
+        const symbol = moveResponse && moveResponse.currentSymbol && moveResponse.currentSymbol.trim();
+        if (player) {
+            statusMessage.innerText = symbol ? `${player}'s Turn (${symbol})` : `${player}'s Turn`;
+        }
         return;
     }
 
-    if (stateString === 'WIN') {
-        statusMessage.innerText = 'Win';
+    if (stateString === 'WIN' || stateString === 'LOSE') {
+        statusMessage.innerText = winner ? `${winner} Wins!` : 'Win';
+        statusMessage.classList.add('win');
     }
     else if (stateString === 'DRAW') {
         statusMessage.innerText = 'Draw';
+        statusMessage.classList.add('draw');
     }
 
     board.removeEventListener('click', boardClickHandler);
 }
+
+async function restartGameHandler() {
+    if (typeof cppRestartGame === 'function') {
+        const res = await cppRestartGame();
+        if (res && res.goodRequest === false) {
+            return;
+        }
+    }
+
+    document.querySelectorAll('.cell').forEach((cell) => {
+        cell.innerText = '';
+        cell.dataset.val = '';
+    });
+
+    statusMessage.innerText = 'Game In Progress!';
+    statusMessage.classList.remove('win', 'draw');
+
+    board.removeEventListener('click', boardClickHandler);
+    board.addEventListener('click', boardClickHandler);
+}
+
+restartBtn.addEventListener('click', restartGameHandler);
+
+async function returnMenuHandler() {
+    if (typeof cppChangeFile === 'function') {
+        await cppChangeFile('app/index.html');
+        return;
+    }
+
+    window.location.href = '../../app/index.html';
+}
+
+returnBtn.addEventListener('click', returnMenuHandler);

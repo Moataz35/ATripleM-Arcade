@@ -48,11 +48,13 @@ private:
                 throw std::runtime_error("Invalid GameID. HTML file was not found");
             }
 
-            gui->changeHtmlFile(gameFilePaths[gameID]);
-
             GameType gameType = static_cast<GameType>(gameID);
+            currentGameType = gameType;
 
+            game.reset();
             game = GameFactory::createGame(gameType , gui);
+
+            gui->changeHtmlFile(gameFilePaths[gameID]);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;
@@ -66,6 +68,7 @@ private:
 
     std::string restartGame(std::string requestJson) {
         try {
+            game.reset();
             game = GameFactory::createGame(currentGameType , gui);
         }
         catch (std::runtime_error& error) {

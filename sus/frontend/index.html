@@ -1,35 +1,55 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- <title>C++ App</title> -->
+    <title>SUS</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- <h1>begin</h1> -->
-    <div class="scoreboard">
-        <div id="score-s">Player S: 0</div>
-        <div id="score-u">Player U: 0</div>
-    </div>
-    <div class="board">
-        <div class="row" data-row="0">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
+    <main class="card">
+        <header class="header">
+            <h1>SUS</h1>
+            <p class="subtitle">Form "S-U-S" sequences on a 3x3 grid—each player keeps their letter ("S" or "U") and scores 1 point per completed "S-U-S". Most points when full wins!</p>
+        </header>
+
+        <div id="status">Game In Progress!</div>
+
+        <div class="scoreboard" aria-label="Scores">
+            <div class="score-box score-s">
+                <span class="score-label">Player S</span>
+                <span class="score-value" id="score-s">0</span>
+            </div>
+            <div class="score-box score-u">
+                <span class="score-label">Player U</span>
+                <span class="score-value" id="score-u">0</span>
+            </div>
         </div>
-        <div class="row" data-row="1">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
+
+        <div class="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
         </div>
-        <div class="row" data-row="2">
-            <div class="col" data-col="0"></div>
-            <div class="col" data-col="1"></div>
-            <div class="col" data-col="2"></div>
+
+        <div class="actions">
+            <button type="button" id="restart-btn">Restart Game</button>
+            <button type="button" id="return-btn">Main Menu</button>
         </div>
-    </div>
-    <div id="status">In Progress</div>
+    </main>
+
     <script src="script.js"></script>
 </body>
 </html>
