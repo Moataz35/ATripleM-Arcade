@@ -3,13 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classic XO</title>
-    <link rel="stylesheet" href="../../app/style.css">
+    <title>XO</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game-root"></div>
-    <script src="../../app/core.js"></script>
+    <main class="card">
+        <header class="header">
+            <h1>XO</h1>
+            <p class="subtitle">Classic 3x3 Tic-Tac-Toe—take turns placing 'X' and 'O' marks. First to align three horizontally, vertically, or diagonally wins, or draw if full!</p>
+        </header>
+
+        <div id="status">Game In Progress!</div>
+
+        <div class="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="restart-btn">Restart Game</button>
+            <button type="button" id="return-btn">Main Menu</button>
+        </div>
+    </main>
+
     <script src="script.js"></script>
 </body>
 </html>

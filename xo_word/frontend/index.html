@@ -3,13 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word XO</title>
-    <link rel="stylesheet" href="../../app/style.css">
+    <title>Word Tic-tac-toe</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game-root"></div>
-    <script src="../../app/core.js"></script>
+    <main class="card">
+        <header class="header">
+            <h1>Word Tic-tac-toe</h1>
+            <p class="subtitle">Take turns placing letters on a 3x3 grid to form a valid 3-letter word horizontally, vertically, or diagonally—first to form one wins, or draw if full!</p>
+        </header>
+
+        <div id="status">Game In Progress!</div>
+
+        <div class="letter-control">
+            <label for="letter-input">Next Letter (A–Z)</label>
+            <input id="letter-input" type="text" maxlength="1" autocomplete="off" placeholder="A">
+        </div>
+
+        <div class="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="restart-btn">Restart Game</button>
+            <button type="button" id="return-btn">Main Menu</button>
+        </div>
+    </main>
+
     <script src="script.js"></script>
 </body>
 </html>

@@ -1,80 +1,99 @@
-(function () {
-    const LAYOUT = [[2], [1, 2, 3], [0, 1, 2, 3, 4]];
-    const WIN_LINES = [
-        [[0, 2], [1, 2], [2, 2]],
-        [[0, 2], [1, 1], [2, 0]],
-        [[0, 2], [1, 3], [2, 4]],
-        [[1, 1], [1, 2], [1, 3]],
-        [[2, 0], [2, 1], [2, 2]],
-        [[2, 1], [2, 2], [2, 3]],
-        [[2, 2], [2, 3], [2, 4]]
-    ];
+const board = document.querySelector('.board');
+const statusMessage = document.querySelector('#status');
+const restartBtn = document.querySelector('#restart-btn');
+const returnBtn = document.querySelector('#return-btn');
 
-    function findWinLine(board, symbol) {
-        return WIN_LINES.find((line) => line.every(([r, c]) => board[r][c] === symbol)) || [];
+async function boardClickHandler(event) {
+    const child = event.target;
+    const parent = event.target.parentElement;
+
+    if (!child.dataset.col || !parent || !parent.dataset.row) {
+        return;
     }
 
-    ArcadeCore.register({
-        id: "pyramid",
-        title: "Pyramid XO",
-        tabLabel: "Pyramid XO",
-        badge: "3×5",
-        tag: "PYRAMID",
-        size: "pyramid",
-        maxMoves: 9,
-        cppGameId: 0,
-        description: "Place marks on a 1-3-5 pyramid. Align 3 along a row or diagonal to win.",
-        setupDesc: "Take turns placing X and O on the pyramid. First player to align 3 in a row wins!",
-        rule: "Align 3 matching marks along any row or diagonal of the 1-3-5 pyramid.",
-        preview: {
-            type: "pyramid",
-            rows: [
-                [["x", "X"]],
-                [["", ""], ["o", "O"], ["", ""]],
-                [["o", "O"], ["", ""], ["x", "X"], ["", ""], ["o", "O"]]
-            ]
-        },
-        createState() {
-            return {
-                board: [
-                    ["#", "#", " ", "#", "#"],
-                    ["#", " ", " ", " ", "#"],
-                    [" ", " ", " ", " ", " "]
-                ]
-            };
-        },
-        buildBoard(boardEl) {
-            boardEl.className = "board pyramid";
-            LAYOUT.forEach((cols, r) => {
-                const row = document.createElement("div");
-                row.className = "pyramid-row";
-                cols.forEach((c) => {
-                    const cell = document.createElement("div");
-                    cell.className = "cell";
-                    cell.dataset.row = String(r);
-                    cell.dataset.col = String(c);
-                    cell.setAttribute("role", "gridcell");
-                    row.appendChild(cell);
-                });
-                boardEl.appendChild(row);
-            });
-        },
-        findWinLine,
-        applyMove(r, c, runner) {
-            const s = runner.state;
-            if (s.board[r][c] !== " ") return runner.flashInvalid(r, c);
-            const active = s.players[s.turnIndex];
-            s.board[r][c] = active.symbol;
-            s.nMoves += 1;
+    const row = parent.dataset.row;
+    const col = child.dataset.col;
 
-            const line = findWinLine(s.board, active.symbol);
-            if (line.length > 0) {
-                runner.finish("WIN", "VICTORY", `${active.name} (${active.symbol}) Wins!`, `Aligned 3 in a row in ${s.nMoves} moves.`, line, "win-cell");
-            } else if (s.nMoves >= 9) {
-                runner.finish("DRAW", "DRAW", "It's a Draw!", "All 9 cells filled with no winner.");
-            } else {
-                runner.nextTurn();
+    let moveResponse = await cppPlayerMove(Number(row), Number(col));
+
+    if (moveResponse.goodRequest == false) {
+        return;
+    }
+
+    updateBoard(moveResponse.gameBoard);
+
+    updateState(moveResponse.gameStatus, moveResponse.winner, moveResponse);
+}
+
+board.addEventListener('click', boardClickHandler);
+
+function updateBoard(newBoard) {
+    for (let i = 0; i < newBoard.length; i++) {
+        for (let j = 0; j < newBoard[0].length; j++) {
+            const cell = document.querySelector(
+                `div[data-row='${i}'] > div[data-col='${j}']`
+            );
+            if (!cell) {
+                continue;
             }
+
+            cell.innerText = newBoard[i][j];
+            cell.dataset.val = newBoard[i][j].trim();
         }
+    }
+}
+
+function updateState(stateString, winner, moveResponse) {
+    if (stateString === 'IN PROGRESS') {
+        const player = moveResponse && moveResponse.currentPlayer;
+        const symbol = moveResponse && moveResponse.currentSymbol && moveResponse.currentSymbol.trim();
+        if (player) {
+            statusMessage.innerText = symbol ? `${player}'s Turn (${symbol})` : `${player}'s Turn`;
+        }
+        return;
+    }
+
+    if (stateString === 'WIN' || stateString === 'LOSE') {
+        statusMessage.innerText = winner ? `${winner} Wins!` : 'Win';
+        statusMessage.classList.add('win');
+    }
+    else if (stateString === 'DRAW') {
+        statusMessage.innerText = 'Draw';
+        statusMessage.classList.add('draw');
+    }
+
+    board.removeEventListener('click', boardClickHandler);
+}
+
+async function restartGameHandler() {
+    if (typeof cppRestartGame === 'function') {
+        const res = await cppRestartGame();
+        if (res && res.goodRequest === false) {
+            return;
+        }
+    }
+
+    document.querySelectorAll('.cell').forEach((cell) => {
+        cell.innerText = '';
+        cell.dataset.val = '';
     });
-})();
+
+    statusMessage.innerText = 'Game In Progress!';
+    statusMessage.classList.remove('win', 'draw');
+
+    board.removeEventListener('click', boardClickHandler);
+    board.addEventListener('click', boardClickHandler);
+}
+
+restartBtn.addEventListener('click', restartGameHandler);
+
+async function returnMenuHandler() {
+    if (typeof cppChangeFile === 'function') {
+        await cppChangeFile('app/index.html');
+        return;
+    }
+
+    window.location.href = '../../app/index.html';
+}
+
+returnBtn.addEventListener('click', returnMenuHandler);

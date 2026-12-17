@@ -1,6 +1,6 @@
 #pragma once
 
-#include "json.h"
+#include "json.hpp"
 #include "webview.h"
 #include <memory>
 #include <string>
@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <filesystem>
 namespace fs = std::filesystem;
+using json = nlohmann::json;
 
 inline fs::path rootDirectory = "";
 
@@ -30,7 +31,7 @@ public:
         window.set_title(windowTitle);
 
         connectUIeditor("cppChangeFile", [&](std::string req) -> std::string {
-            JsonArray arr = json::parse_array(req);
+            json arr = json::parse(req);
             try {
                 changeHtmlFile(arr[0].get<std::string>());
                 return "{\"goodRequest\": true}";
@@ -41,7 +42,9 @@ public:
         });
     }
 
-    virtual ~GUI() = default;
+    virtual ~GUI() {
+        disconnect("cppChangeFile");
+    };
 
     /*
         @param htmlFileRelPath The HTML file path relative to the source file that contains the main function.

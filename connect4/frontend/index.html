@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Four-in-a-row</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="card">
+        <header class="header">
+            <h1>Four-in-a-row</h1>
+            <p class="subtitle">A 2D Connect Four game on a 6x7 grid—players take turns marking the lowest available square in any column. First to get four in a row horizontally, vertically, or diagonally wins!</p>
+        </header>
+
+        <div id="status">Game In Progress!</div>
+
+        <div class="board">
+            <div class="row" data-row="0">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="1">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="2">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="3">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="4">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+            <div class="row" data-row="5">
+                <div class="cell" data-col="0"></div>
+                <div class="cell" data-col="1"></div>
+                <div class="cell" data-col="2"></div>
+                <div class="cell" data-col="3"></div>
+                <div class="cell" data-col="4"></div>
+                <div class="cell" data-col="5"></div>
+                <div class="cell" data-col="6"></div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" id="restart-btn">Restart Game</button>
+            <button type="button" id="return-btn">Main Menu</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

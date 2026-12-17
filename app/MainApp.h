@@ -1,24 +1,36 @@
 #pragma once
 
-#include "json.h"
+#include "json.hpp"
 #include "GUI.h"
 #include "Game.h"
 #include "EndGame.h"
 #include <memory>
+#include "GameFactory.h"
+using json = nlohmann::json;
 
 class MainApp {
 private:
     std::shared_ptr<GUI> gui;
     std::shared_ptr<IGame> game;
+    GameType currentGameType;
 
 public:
     MainApp()
      : gui(std::make_shared<GUI>("app/index.html", "Board Games")),
        game(nullptr) 
     {
-        gui->connectUIeditor("cppPlayGame", [&](std::string req) {
+        gui->connectUIeditor("cppPlayGame", [this](std::string req) {
             return changeGame(req);
         });
+
+        gui->connect("cppRestartGame", [this](std::string req) {
+            return restartGame(req);
+        });
+    }
+
+    ~MainApp() {
+        gui->disconnect("cppPlayGame");
+        gui->disconnect("cppRestartGame");
     }
 
     void run() {
@@ -29,31 +41,37 @@ private:
     std::string changeGame(std::string requestJson) {
         bool goodRequest = true;
         try {
-            JsonArray arr = json::parse_array(requestJson);
+            json arr = json::parse(requestJson);
             int gameID = arr[0].get<int>();
 
             if (gameID >= gameFilePaths.size() || gameID < 0) {
                 throw std::runtime_error("Invalid GameID. HTML file was not found");
             }
 
-            // change html file
-            // gui->changeHtmlFile(gameFilePaths[gameID]);
-            gui->changeHtmlFile("xo/frontend/index.html");
-
-            // change game object
             GameType gameType = static_cast<GameType>(gameID);
-            // game = CreateGame(gameType, gui);
+            currentGameType = gameType;
+
             game.reset();
-            game = std::make_shared<XOGame>(gui);
+            game = GameFactory::createGame(gameType , gui);
+
+            gui->changeHtmlFile(gameFilePaths[gameID]);
         }
         catch (std::runtime_error& error) {
             goodRequest = false;
         }
-        catch (InvalidJsonFormat& error) {
-            goodRequest = false;
-        }
 
         if (!goodRequest) {
+            return "{\"goodRequest\": false}";
+        }
+        return "{\"goodRequest\": true}";
+    }
+
+    std::string restartGame(std::string requestJson) {
+        try {
+            game.reset();
+            game = GameFactory::createGame(currentGameType , gui);
+        }
+        catch (std::runtime_error& error) {
             return "{\"goodRequest\": false}";
         }
         return "{\"goodRequest\": true}";

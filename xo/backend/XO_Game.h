@@ -7,7 +7,7 @@
 class XOBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    
+
 public:
     XOBoard();
 

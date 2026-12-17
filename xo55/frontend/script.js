@@ -1,130 +1,194 @@
-(function () {
-    const LINES = [];
-    for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 5; c++) {
-            if (c <= 2) LINES.push([[r, c], [r, c + 1], [r, c + 2]]);
-            if (r <= 2) LINES.push([[r, c], [r + 1, c], [r + 2, c]]);
-            if (r <= 2 && c <= 2) LINES.push([[r, c], [r + 1, c + 1], [r + 2, c + 2]]);
-            if (r <= 2 && c >= 2) LINES.push([[r, c], [r + 1, c - 1], [r + 2, c - 2]]);
-        }
+const board = document.querySelector('.board');
+const statusMessage = document.querySelector('#status');
+const restartBtn = document.querySelector('#restart-btn');
+const returnBtn = document.querySelector('#return-btn');
+const metaStrip = document.querySelector('#meta-strip');
+const scoreXEl = document.querySelector('#score-x');
+const scoreOEl = document.querySelector('#score-o');
+
+let busy = false;
+let gameOver = false;
+
+async function boardClickHandler(event) {
+    const cell = event.target.closest('.cell');
+    if (!cell || busy || gameOver || cell.dataset.val) {
+        return;
     }
 
-    function analyze(board) {
-        let scoreX = 0;
-        let scoreO = 0;
-        const cellsX = new Set();
-        const cellsO = new Set();
-        const coordsX = [];
-        const coordsO = [];
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
 
-        for (const line of LINES) {
-            const [a, b, c] = line;
-            const v = board[a[0]][a[1]];
-            if (v !== "X" && v !== "O") continue;
-            if (board[b[0]][b[1]] !== v || board[c[0]][c[1]] !== v) continue;
-            if (v === "X") {
-                scoreX += 1;
-                line.forEach(([r, col]) => { cellsX.add(`${r},${col}`); coordsX.push([r, col]); });
+    busy = true;
+    try {
+        const moveResponse = await cppPlayerMove(row, col);
+
+        if (!moveResponse || moveResponse.goodRequest == false) {
+            return;
+        }
+
+        updateBoard(moveResponse.gameBoard);
+        updateOptionalInfo(moveResponse);
+        updateState(moveResponse.gameStatus, moveResponse.winner, moveResponse);
+    } catch (error) {
+        statusMessage.innerText = 'Game backend not connected.';
+        statusMessage.className = 'status-banner error';
+    } finally {
+        busy = false;
+    }
+}
+
+board.addEventListener('click', boardClickHandler);
+
+function updateBoard(newBoard) {
+    if (!Array.isArray(newBoard)) {
+        return;
+    }
+
+    for (let i = 0; i < newBoard.length; i++) {
+        for (let j = 0; j < newBoard[i].length; j++) {
+            const cell = document.querySelector(
+                `div[data-row='${i}'] > div[data-col='${j}']`
+            );
+
+            if (!cell) {
+                continue;
+            }
+
+            const value = String(newBoard[i][j] ?? '').trim();
+            cell.innerText = value;
+
+            if (value) {
+                cell.dataset.val = value;
+                cell.setAttribute('aria-label', `Row ${i + 1}, Column ${j + 1}, ${value}`);
             } else {
-                scoreO += 1;
-                line.forEach(([r, col]) => { cellsO.add(`${r},${col}`); coordsO.push([r, col]); });
+                delete cell.dataset.val;
+                cell.setAttribute('aria-label', `Row ${i + 1}, Column ${j + 1}, empty`);
             }
-        }
-        return { scoreX, scoreO, cellsX, cellsO, coordsX, coordsO };
-    }
-
-    function finishXO55(runner) {
-        const s = runner.state;
-        const stats = s.stats || analyze(s.board);
-        const [p1, p2] = s.players;
-        if (stats.scoreX > stats.scoreO) {
-            runner.finish("WIN", "VICTORY", `${p1.name} (X) Wins!`, `Score: X ${stats.scoreX} – ${stats.scoreO} O (1 cell left).`, stats.coordsX, "win-cell");
-        } else if (stats.scoreO > stats.scoreX) {
-            runner.finish("WIN", "VICTORY", `${p2.name} (O) Wins!`, `Score: O ${stats.scoreO} – ${stats.scoreX} X (1 cell left).`, stats.coordsO, "win-cell");
-        } else {
-            runner.finish("DRAW", "DRAW", "It's a Draw!", `Tied at ${stats.scoreX} sequences each (1 cell left).`);
         }
     }
+}
 
-    ArcadeCore.register({
-        id: "xo55",
-        title: "5×5 XO",
-        tabLabel: "5×5 XO",
-        badge: "5x5",
-        tag: "SCORE",
-        size: 5,
-        maxMoves: 24,
-        showScores: true,
-        description: "Fill 24 of 25 cells on a 5×5 board. Most 3-in-a-row sequences wins.",
-        setupDesc: "Take turns placing X and O until 24 moves are played (1 cell stays empty). Highest count of 3-in-a-row sequences wins!",
-        rule: "Fill 24 of 25 cells (1 empty cell stays). Count every 3-in-a-row sequence — highest score wins!",
-        preview: {
-            type: "grid", size: 5,
-            cells: [
-                ["x", "X"], ["x", "X"], ["x", "X"], null, ["o", "O"],
-                null, ["o", "O"], null, ["o", "O"], null,
-                ["x", "X"], null, ["o", "O"], null, ["x", "X"],
-                null, ["x", "X"], null, ["o", "O"], null,
-                ["o", "O"], null, ["x", "X"], null, null
-            ]
-        },
-        createState() {
-            const board = Array.from({ length: 5 }, () => Array(5).fill(" "));
-            return { board, scores: [0, 0], stats: analyze(board) };
-        },
-        getCellView(r, c, s) {
-            const val = s.board[r][c];
-            if (val !== "X" && val !== "O") return { text: "", cls: [], locked: false };
-            const key = `${r},${c}`;
-            const cls = [val === "X" ? "piece-x" : "piece-o"];
-            if (val === "X" && s.stats?.cellsX.has(key)) cls.push("seq-x");
-            if (val === "O" && s.stats?.cellsO.has(key)) cls.push("seq-o");
-            return { text: val, cls, locked: true };
-        },
-        applyMove(r, c, runner) {
-            const s = runner.state;
-            if (s.board[r][c] !== " " || s.nMoves >= 24) {
-                runner.flashInvalid(r, c);
-                return;
-            }
-            s.board[r][c] = s.players[s.turnIndex].symbol;
-            s.nMoves += 1;
-            s.stats = analyze(s.board);
-            s.scores = [s.stats.scoreX, s.stats.scoreO];
+function updateState(stateString, winner, moveResponse) {
+    statusMessage.className = 'status-banner';
 
-            if (s.nMoves >= 24) {
-                finishXO55(runner);
-            } else {
-                runner.nextTurn();
-            }
-        },
-        onBridgeEnd(res, runner) {
-            runner.state.stats = analyze(runner.state.board);
-            runner.state.scores = [runner.state.stats.scoreX, runner.state.stats.scoreO];
-            finishXO55(runner);
-        },
-        async onBotTurn(runner) {
-            const s = runner.state;
-            const sym = s.players[s.turnIndex].symbol;
-            const empty = ArcadeCore.emptyCells(s.board);
-            if (empty.length === 0) return;
+    if (stateString === 'IN PROGRESS') {
+        const turn = describeTurn(moveResponse);
+        statusMessage.innerText = turn ? `Game In Progress! — ${turn}` : 'Game In Progress!';
+        return;
+    }
 
-            let bestScore = -1;
-            let bestMoves = [];
-            for (const [r, c] of empty) {
-                s.board[r][c] = sym;
-                const st = analyze(s.board);
-                const sc = sym === "X" ? st.scoreX : st.scoreO;
-                s.board[r][c] = " ";
-                if (sc > bestScore) {
-                    bestScore = sc;
-                    bestMoves = [[r, c]];
-                } else if (sc === bestScore) {
-                    bestMoves.push([r, c]);
-                }
+    if (stateString === 'WIN' || stateString === 'LOSE') {
+        statusMessage.innerText = winner ? `${winner} Wins` : 'Game Over';
+        statusMessage.classList.add('win');
+    } else if (stateString === 'DRAW') {
+        statusMessage.innerText = 'Draw';
+        statusMessage.classList.add('draw');
+    }
+
+    gameOver = true;
+    board.removeEventListener('click', boardClickHandler);
+}
+
+function updateOptionalInfo(moveResponse) {
+    if (!moveResponse || typeof moveResponse !== 'object') {
+        return;
+    }
+
+    const scoreX = pickNumber(moveResponse, [
+        'scoreX', 'xScore', 'xSequences', 'score1', 'player1Score'
+    ]);
+    const scoreO = pickNumber(moveResponse, [
+        'scoreO', 'oScore', 'oSequences', 'score2', 'player2Score'
+    ]);
+
+    if (scoreX === null && scoreO === null) {
+        return;
+    }
+
+    metaStrip.hidden = false;
+    scoreXEl.innerText = scoreX === null ? '\u2014' : scoreX;
+    scoreOEl.innerText = scoreO === null ? '\u2014' : scoreO;
+}
+
+function describeTurn(moveResponse) {
+    if (!moveResponse || typeof moveResponse !== 'object') {
+        return '';
+    }
+
+    const symbol = pickString(moveResponse, [
+        'currentSymbol', 'symbol', 'turnSymbol', 'nextSymbol'
+    ]).toUpperCase();
+    const player = pickString(moveResponse, [
+        'currentPlayer', 'turnPlayer', 'activePlayer', 'nextPlayer'
+    ]);
+
+    if (player && symbol) {
+        return `${player} (${symbol})`;
+    }
+    if (player) {
+        return player;
+    }
+    if (symbol) {
+        return `${symbol}'s turn`;
+    }
+    return '';
+}
+
+function pickNumber(source, keys) {
+    for (const key of keys) {
+        if (source[key] !== undefined && source[key] !== null && source[key] !== '') {
+            const value = Number(source[key]);
+            if (Number.isFinite(value)) {
+                return value;
             }
-            const [br, bc] = bestMoves[Math.floor(Math.random() * bestMoves.length)];
-            await runner.placeMove(br, bc);
         }
+    }
+    return null;
+}
+
+function pickString(source, keys) {
+    for (const key of keys) {
+        if (typeof source[key] === 'string' && source[key].trim() !== '') {
+            return source[key].trim();
+        }
+    }
+    return '';
+}
+
+async function restartGameHandler() {
+    if (typeof cppRestartGame === 'function') {
+        const res = await cppRestartGame();
+        if (res && res.goodRequest === false) {
+            return;
+        }
+    }
+
+    document.querySelectorAll('.cell').forEach((cell) => {
+        cell.innerText = '';
+        delete cell.dataset.val;
     });
-})();
+
+    metaStrip.hidden = true;
+    scoreXEl.innerText = '\u2014';
+    scoreOEl.innerText = '\u2014';
+    statusMessage.innerText = 'Game In Progress!';
+    statusMessage.className = 'status-banner';
+    busy = false;
+    gameOver = false;
+
+    board.removeEventListener('click', boardClickHandler);
+    board.addEventListener('click', boardClickHandler);
+}
+
+restartBtn.addEventListener('click', restartGameHandler);
+
+async function returnMenuHandler() {
+    if (typeof cppChangeFile === 'function') {
+        await cppChangeFile('app/index.html');
+        return;
+    }
+
+    window.location.href = '../../app/index.html';
+}
+
+returnBtn.addEventListener('click', returnMenuHandler);
