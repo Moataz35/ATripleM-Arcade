@@ -9,10 +9,15 @@
 #include "Infinity_XO_Game.h"
 #include "SUS_Game.h"
 #include "connect4_Game.h"
+#include "XO55.h"
+#include "XOWord.h"
+#include "misere.h"
+#include "tic.h"
 #include <vector>
 
 enum class GameType {
-    XO, OBSTACLES_XO, MEMORY_XO , INFINITY_XO , SUS , CONNECT4
+    XO, OBSTACLES_XO, MEMORY_XO, INFINITY_XO, SUS, CONNECT4,
+    XO55, XO_WORD, MISERE, TIC_TAC
 };
 
 inline std::vector<std::string> gameFilePaths = {
@@ -22,7 +27,18 @@ inline std::vector<std::string> gameFilePaths = {
     "Infinity_xo/frontend/index.html",
     "sus/frontend/index.html",
     "connect4/frontend/index.html",
+    "xo55/frontend/index.html",
+    "xo_word/frontend/index.html",
+    "Misere/frontend/index.html",
+    "Tic-Tac/frontend/index.html"
 };
+
+template<typename T>
+std::array<std::shared_ptr<bgf::Player<T>>, 2> create_default_players(T symbol1, T symbol2) {
+    auto p1 = std::make_shared<bgf::Player<T>>("Player1", symbol1, bgf::PlayerType::HUMAN);
+    auto p2 = std::make_shared<bgf::Player<T>>("Player2", symbol2, bgf::PlayerType::HUMAN);
+    return {p1, p2};
+}
 
 class XOGame : public GuiGame<char> {
 public:
@@ -30,10 +46,7 @@ public:
     : GuiGame<char>(
         "XO",
         std::make_shared<XOBoard>(),
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('X', 'O'),
         gui_pointer
       ){}
 };
@@ -44,10 +57,7 @@ public:
     : GuiGame<char>(
         "Obstacles XO",
         std::make_shared<ObstaclesXOBoard>(),
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('X', 'O'),
         gui_pointer
       ){}
 };
@@ -58,10 +68,7 @@ public:
     : GuiGame<char>(
         "Memory Game",
         std::make_shared<MemoryBoard>(),
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('X', 'O'),
         gui_pointer
       ){}
 };
@@ -72,10 +79,7 @@ public:
     : GuiGame<char>(
         "Infinity XO" , 
         std::make_shared<Infinity_XO_Board>() ,
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('X', 'O'),
         gui_pointer
     ){}
 };
@@ -86,10 +90,7 @@ public:
     : GuiGame<char>(
         "SUS" , 
         std::make_shared<SUS_Board>() ,
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'S', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'U', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('S', 'U'),
         gui_pointer
     ){}
 };
@@ -100,10 +101,51 @@ public:
     : GuiGame<char>(
         "Connect 4" , 
         std::make_shared<Connect4_Board>() ,
-        {
-            std::make_shared<bgf::Player<char>>("Player1", 'X', bgf::PlayerType::HUMAN),
-            std::make_shared<bgf::Player<char>>("Player2", 'O', bgf::PlayerType::HUMAN)
-        },
+        create_default_players('X', 'O'),
+        gui_pointer
+    ){}
+};
+
+class XO55Game : public GuiGame<char> {
+public:
+    XO55Game(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "XO 5x5" , 
+        std::make_shared<XOWordBoard>() ,
+        create_default_players('X', 'O'),
+        gui_pointer
+    ){}
+};
+
+class XOWordGame : public GuiGame<char> {
+public:
+    XOWordGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "XO Words" , 
+        std::make_shared<XOWordBoard>() ,
+        create_default_players('A', 'B'),
+        gui_pointer
+    ){}
+};
+
+class MisereGame : public GuiGame<char> {
+public:
+    MisereGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Misere Game" , 
+        std::make_shared<MisereBoard>() ,
+        create_default_players('X', 'O'),
+        gui_pointer
+    ){}
+};
+
+class TicGame : public GuiGame<char> {
+public:
+    TicGame(std::shared_ptr<GUI> gui_pointer)
+    : GuiGame<char>(
+        "Misere Game" , 
+        std::make_shared<TicBoard>() ,
+        create_default_players('X', 'O'),
         gui_pointer
     ){}
 };
