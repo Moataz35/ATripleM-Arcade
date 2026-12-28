@@ -1,44 +1,58 @@
-const $ = (id) => document.getElementById(id);
-const pageTitle = $("page-title");
-const hubView = $("hub-view");
-const playView = $("play-view");
-const gamesGrid = $("games-grid");
-const gameTabs = $("game-tabs");
-const btnAllGames = $("btn-all-games");
-const btnReset = $("btn-reset");
-const setupP1Badge = $("setup-p1-badge");
-const setupP2Badge = $("setup-p2-badge");
+﻿const gamesGrid = document.getElementById('gamesGrid');
+const statusEl = document.getElementById('status');
 
-const runner = ArcadeCore.createRunner({
-    boardEl: $("board"),
-    controlsEl: $("game-controls"),
-    cardX: $("card-x"),
-    cardO: $("card-o"),
-    hudXBadge: $("hud-x-badge"),
-    hudOBadge: $("hud-o-badge"),
-    hudXName: $("hud-x-name"),
-    hudXType: $("hud-x-type"),
-    hudOName: $("hud-o-name"),
-    hudOType: $("hud-o-type"),
-    hudXScore: $("hud-x-score"),
-    hudOScore: $("hud-o-score"),
-    turnPill: $("turn-pill"),
-    moveMeta: $("move-meta"),
-    ruleBanner: $("rule-banner"),
-    endModal: $("end-modal"),
-    modalBadge: $("modal-badge"),
-    modalTitle: $("modal-title"),
-    modalSubtitle: $("modal-subtitle"),
-    p1NameInput: $("p1-name"),
-    p1TypeSelect: $("p1-type"),
-    p2NameInput: $("p2-name"),
-    p2TypeSelect: $("p2-type")
-}, {
-    isHub: true,
-    onStart(def) {
-        pageTitle.textContent = def.title;
-        setupP1Badge.textContent = def.p1Badge || "X";
-        setupP2Badge.textContent = def.p2Badge || "O";
+// Matches the order of GameType in game/EndGame.h; the existing C++ bridge
+// cppPlayGame(gameId) accepts the numeric enum value.
+const GAME_IDS = {
+    XO: 0,
+    OBSTACLES_XO: 1,
+    MEMORY_XO: 2,
+    INFINITY_XO: 3,
+    SUS: 4,
+    CONNECT4: 5,
+    DIAMOND_XO: 6,
+    MISERE_XO: 7,
+    XO55: 8,
+    XO_WORD: 9,
+    TIC_TAC: 10,
+    PYRAMID: 11
+};
+
+gamesGrid.addEventListener('click', async (event) => {
+    const card = event.target.closest('[data-game]');
+    if (!card) {
+        return;
+    }
+
+    const game = card.dataset.game;
+    const gameId = GAME_IDS[game];
+
+    statusEl.textContent = '';
+
+    if (gameId === undefined) {
+        statusEl.textContent = `Unknown game: ${game}`;
+        return;
+    }
+
+    if (typeof cppPlayGame !== 'function') {
+        statusEl.textContent = 'Game launcher is not available.';
+        return;
+    }
+
+    try {
+        const response = await cppPlayGame(gameId);
+
+        if (!response || response.goodRequest === false) {
+            const message = response && response.error
+                ? response.error
+                : 'Could not open the selected game.';
+            statusEl.textContent = message;
+            console.error('Could not change game:', message);
+        }
+        // On success the backend navigates to the selected game's HTML page.
+    } catch (error) {
+        statusEl.textContent = 'Failed to start the game.';
+        console.error('Failed to start the game:', error);
     }
 });
 

@@ -4,6 +4,9 @@
 #include "Game.h"
 #include "GUI.h"
 #include "json.hpp"
+#include <cctype>
+#include <optional>
+#include <string>
 using json = nlohmann::json;
 
 template<typename T>
@@ -15,9 +18,8 @@ public:
     GuiGame(const std::string& gameName,
             std::shared_ptr<bgf::Board<T>> board_pointer,
             std::array<std::shared_ptr<bgf::Player<T>>, 2> _players,
-            std::shared_ptr<GUI> gui_pointer
-           )
-           : Game<T>(gameName, board_pointer, _players, nullptr), gui(gui_pointer)
+            std::shared_ptr<GUI> gui_pointer)
+        : Game<T>(gameName, board_pointer, _players, nullptr), gui(gui_pointer)
     {
         gui->connect("cppPlayerMove", [this](std::string req) -> std::string {
             return playerMove(req);
@@ -29,99 +31,143 @@ public:
     }
 
     void play() override {
-
         gui->render();
     }
 
 private:
     std::string playerMove(std::string requestJson) {
-
         json res;
         bool goodRequest = true;
+
         try {
             json arr = json::parse(requestJson);
             if (arr.size() < 2) {
                 throw std::runtime_error("Invalid Arguments");
             }
-            int row = arr[0].get<int>();
-            int column = arr[1].get<int>();
+
+            int row = 0;
+            int column = 0;
+            int fromRow = -1;
+            int fromColumn = -1;
+            bool originMove = false;
+            std::optional<T> symbolOverride;
+
+            if (arr.size() >= 4) {
+                // Piece-moving games (Tic): [fromRow, fromCol, toRow, toCol]
+                fromRow = arr[0].get<int>();
+                fromColumn = arr[1].get<int>();
+                row = arr[2].get<int>();
+                column = arr[3].get<int>();
+                originMove = true;
+            }
+            else {
+                // Standard games: [row, col] or [row, col, "letter"]
+                row = arr[0].get<int>();
+                column = arr[1].get<int>();
+
+                if (arr.size() >= 3 && arr[2].is_string()) {
+                    const std::string text = arr[2].get<std::string>();
+                    if (!text.empty()) {
+                        symbolOverride = static_cast<T>(
+                            std::toupper(static_cast<unsigned char>(text[0]))
+                        );
+                    }
+                }
+            }
 
             const bgf::Player<T>& currentPlayer = this->engine.get_current_player();
-            T symbol = this->engine.get_current_player().get_symbol();
-            bool moveStatus = this->engine.submit_move(bgf::Move<T>(row, column, symbol));
+            if (currentPlayer.get_type() != bgf::PlayerType::HUMAN) {
+                throw std::runtime_error("Not human's turn");
+            }
+            const T symbol = symbolOverride ? *symbolOverride : currentPlayer.get_symbol();
+
+            bool moveStatus = false;
+            if (originMove) {
+                moveStatus = this->engine.submit_move(
+                    bgf::Move<T>(row, column, symbol, fromRow, fromColumn)
+                );
+            }
+            else {
+                moveStatus = this->engine.submit_move(bgf::Move<T>(row, column, symbol));
+            }
 
             if (!moveStatus) {
                 throw std::runtime_error("Invalid Move");
             }
 
-            auto gameStatus = this->engine.get_status();
-            auto gameBoard = this->board->get_board_matrix();
+            while (this->engine.get_status() == bgf::GameStatus::IN_PROGRESS &&
+                   this->engine.get_current_player().get_type() != bgf::PlayerType::HUMAN) {
+                if (!this->engine.step_ai()) {
+                    break;
+                }
+            }
+
+            const auto gameStatus = this->engine.get_status();
+            const auto gameBoard = this->board->get_display_matrix();
 
             res["goodRequest"] = true;
             res["gameStatus"] = stringify_status(gameStatus);
             res["gameBoard"] = stringify_board(gameBoard);
 
-            if (gameStatus == bgf::GameStatus::WIN) {
-                res["winner"] = currentPlayer.get_name();
+            if (gameStatus == bgf::GameStatus::IN_PROGRESS) {
+                const bgf::Player<T>& nextPlayer = this->engine.get_current_player();
+                res["currentPlayer"] = nextPlayer.get_name();
+                res["currentSymbol"] = std::string(1, nextPlayer.get_symbol());
+            }
+            else if (gameStatus == bgf::GameStatus::WIN) {
+                res["winner"] = this->engine.get_current_player().get_name();
             }
             else if (gameStatus == bgf::GameStatus::LOSE) {
-                res["winner"] = get_opponent(currentPlayer).get_name();
+                res["winner"] = get_opponent(this->engine.get_current_player()).get_name();
             }
         }
-        catch (std::runtime_error& error) {
+        catch (const std::exception&) {
             goodRequest = false;
         }
 
         if (!goodRequest) {
-            return R"(
-                {
-                    "goodRequest": false
-                }
-            )";
+            return R"({"goodRequest": false})";
         }
         return res.dump(4);
     }
 
-    const bgf::Player<T>& get_opponent(const bgf::Player<T>& current) {
+    const bgf::Player<T>& get_opponent(const bgf::Player<T>& current) const {
         if (equal(*(this->players[0]), current)) {
             return *(this->players[1]);
         }
         return *(this->players[0]);
     }
 
-    bool equal(const bgf::Player<T>& p1, const bgf::Player<T>& p2) {
-        if (p1.get_name()   != p2.get_name())   return false;
-        if (p1.get_symbol() != p2.get_symbol()) return false;
-        if (p1.get_type()   != p2.get_type())   return false;
-        return true;
+    bool equal(const bgf::Player<T>& p1, const bgf::Player<T>& p2) const {
+        return p1.get_name() == p2.get_name()
+            && p1.get_symbol() == p2.get_symbol()
+            && p1.get_type() == p2.get_type();
     }
 
-    std::string stringify_status(bgf::GameStatus status) {
+    std::string stringify_status(bgf::GameStatus status) const {
         switch (status) {
-            case bgf::GameStatus::WIN:
-                return "WIN";
-            case bgf::GameStatus::DRAW:
-                return "DRAW";
-            case bgf::GameStatus::LOSE:
-                return "LOSE";
-            default:
-                return "IN PROGRESS";
+            case bgf::GameStatus::WIN:  return "WIN";
+            case bgf::GameStatus::DRAW: return "DRAW";
+            case bgf::GameStatus::LOSE: return "LOSE";
+            default:                    return "IN PROGRESS";
         }
     }
 
-    std::vector<std::vector<std::string>> stringify_board(std::vector<std::vector<T>> _board) {
-        size_t rows = _board.size();
-        size_t cols = _board[0].size();
+    std::vector<std::vector<std::string>> stringify_board(
+        const std::vector<std::vector<T>>& _board
+    ) const {
+        const size_t rows = _board.size();
+        const size_t cols = rows == 0 ? 0 : _board[0].size();
 
-        std::vector<std::vector<std::string>> newBoard(rows, std::vector<std::string>(cols, " "));
+        std::vector<std::vector<std::string>> newBoard(
+            rows, std::vector<std::string>(cols, " ")
+        );
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
+        for (size_t i = 0; i < rows; ++i) {
+            for (size_t j = 0; j < cols; ++j) {
                 newBoard[i][j] = std::string(1, _board[i][j]);
             }
         }
-
         return newBoard;
     }
-
 };

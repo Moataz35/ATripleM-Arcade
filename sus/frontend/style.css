@@ -1,0 +1,208 @@
+﻿:root {
+    --bg: #0f141c;
+    --card: #1b222c;
+    --card-border: #2a3444;
+    --status-bg: #121821;
+    --status-border: #253040;
+    --cell-bg: #2f3b4c;
+    --cell-hover: #3a485c;
+    --cell-active: #273241;
+    --text: #f3f6fb;
+    --muted: #98a4b5;
+    --s-color: #7dd3fc;
+    --u-color: #f59e8b;
+    --win-color: #7ee0a3;
+    --draw-color: #f0c46c;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 3vh, 24px) 16px;
+}
+
+.card {
+    width: min(100%, 440px);
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    padding: clamp(18px, 3.5vh, 28px) clamp(18px, 4vw, 28px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.5vh, 20px);
+}
+
+.header {
+    text-align: center;
+}
+
+.header h1 {
+    font-size: clamp(1.75rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: clamp(0.82rem, 1.8vw, 0.92rem);
+    line-height: 1.45;
+}
+
+#status {
+    width: 100%;
+    background-color: var(--status-bg);
+    border: 1px solid var(--status-border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    font-weight: 600;
+    color: var(--text);
+}
+
+#status.win {
+    color: var(--win-color);
+}
+
+#status.draw {
+    color: var(--draw-color);
+}
+
+.scoreboard {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.score-box {
+    background-color: var(--status-bg);
+    border: 1px solid var(--status-border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.score-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.score-s .score-label {
+    color: var(--s-color);
+}
+
+.score-u .score-label {
+    color: var(--u-color);
+}
+
+.score-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.board {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: clamp(8px, 1.8vw, 12px);
+    width: min(100%, 290px, 42vh);
+    aspect-ratio: 1 / 1;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(8px, 1.8vw, 12px);
+}
+
+.cell {
+    background-color: var(--cell-bg);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 140ms ease, transform 100ms ease;
+}
+
+.cell:hover {
+    background-color: var(--cell-hover);
+}
+
+.cell:active {
+    background-color: var(--cell-active);
+    transform: scale(0.97);
+}
+
+.cell[data-val="S"] {
+    color: var(--s-color);
+}
+
+.cell[data-val="U"] {
+    color: var(--u-color);
+}
+
+.actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+#restart-btn,
+#return-btn {
+    width: 100%;
+    padding: 10px 16px;
+    background-color: var(--cell-bg);
+    color: var(--text);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 100ms ease;
+}
+
+#restart-btn:hover,
+#return-btn:hover {
+    background-color: var(--cell-hover);
+}
+
+#restart-btn:active,
+#return-btn:active {
+    background-color: var(--cell-active);
+    transform: scale(0.98);
+}

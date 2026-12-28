@@ -1,59 +1,96 @@
-(function () {
-    ArcadeCore.register({
-        id: "obstacles",
-        title: "Obstacles XO",
-        tabLabel: "Obstacles XO",
-        badge: "6x6",
-        tag: "OBSTACLES",
-        size: 6,
-        maxMoves: null,
-        cppGameId: 1,
-        description: "Align 4 in a row while 2 random cells lock into obstacles every round.",
-        setupDesc: "Place X or O on the 6×6 grid. Every round (2 moves), 2 random empty cells turn into permanent obstacles.",
-        rule: "Align 4 in a row on the 6×6 board! Every 2 moves, 2 random empty cells become blocked obstacles.",
-        preview: {
-            type: "grid", size: 4,
-            cells: [
-                ["x", "X"], null, ["obs", ""], null,
-                null, ["o", "O"], null, ["x", "X"],
-                ["obs", ""], null, ["o", "O"], null,
-                null, ["x", "X"], null, ["obs", ""]
-            ]
-        },
-        createState() {
-            return { board: Array.from({ length: 6 }, () => Array(6).fill(" ")) };
-        },
-        formatMeta(s) {
-            const obs = s.board.flat().filter((v) => v === "#").length;
-            return `Moves: ${s.nMoves} · Obstacles: ${obs}`;
-        },
-        findWinLine(board, symbol) {
-            return ArcadeCore.findLine(board, symbol, 4);
-        },
-        applyMove(r, c, runner) {
-            const s = runner.state;
-            if (s.board[r][c] !== " ") return runner.flashInvalid(r, c);
-            const active = s.players[s.turnIndex];
-            s.board[r][c] = active.symbol;
-            s.nMoves += 1;
+const board = document.querySelector('.board');
+const statusMessage = document.querySelector('#status');
+const restartBtn = document.querySelector('#restart-btn');
+const returnBtn = document.querySelector('#return-btn');
 
-            if (s.nMoves % 2 === 0) {
-                for (let i = 0; i < 2; i++) {
-                    const empty = ArcadeCore.emptyCells(s.board);
-                    if (empty.length === 0) break;
-                    const [or, oc] = empty[Math.floor(Math.random() * empty.length)];
-                    s.board[or][oc] = "#";
-                }
-            }
+async function boardClickHandler(event) {
+    const child = event.target;
+    const parent = event.target.parentElement;
 
-            const line = ArcadeCore.findLine(s.board, active.symbol, 4);
-            if (line.length > 0) {
-                runner.finish("WIN", "VICTORY", `${active.name} (${active.symbol}) Wins!`, `Aligned 4 in a row in ${s.nMoves} moves.`, line, "win-cell");
-            } else if (ArcadeCore.emptyCells(s.board).length === 0) {
-                runner.finish("DRAW", "DRAW", "It's a Draw!", "The 6×6 board is full with no 4-in-a-row.");
-            } else {
-                runner.nextTurn();
-            }
+    if (!child.dataset.col || !parent || !parent.dataset.row) {
+        return;
+    }
+
+    const row = parent.dataset.row;
+    const col = child.dataset.col;
+
+    let moveResponse = await cppPlayerMove(Number(row), Number(col));
+
+    if (moveResponse.goodRequest == false) {
+        return;
+    }
+
+    updateBoard(moveResponse.gameBoard);
+
+    updateState(moveResponse.gameStatus, moveResponse.winner, moveResponse);
+}
+
+board.addEventListener('click', boardClickHandler);
+
+function updateBoard(newBoard) {
+    for (let i = 0; i < newBoard.length; i++) {
+        for (let j = 0; j < newBoard[0].length; j++) {
+            const cell = document.querySelector(
+                `div[data-row='${i}'] > div[data-col='${j}']`
+            );
+
+            cell.innerText = newBoard[i][j];
+            cell.dataset.val = newBoard[i][j].trim();
         }
+    }
+}
+
+function updateState(stateString, winner, moveResponse) {
+    if (stateString === 'IN PROGRESS') {
+        const player = moveResponse && moveResponse.currentPlayer;
+        const symbol = moveResponse && moveResponse.currentSymbol && moveResponse.currentSymbol.trim();
+        if (player) {
+            statusMessage.innerText = symbol ? `${player}'s Turn (${symbol})` : `${player}'s Turn`;
+        }
+        return;
+    }
+
+    if (stateString === 'WIN' || stateString === 'LOSE') {
+        statusMessage.innerText = winner ? `${winner} Wins!` : 'Win';
+        statusMessage.classList.add('win');
+    }
+    else if (stateString === 'DRAW') {
+        statusMessage.innerText = 'Draw';
+        statusMessage.classList.add('draw');
+    }
+
+    board.removeEventListener('click', boardClickHandler);
+}
+
+async function restartGameHandler() {
+    if (typeof cppRestartGame === 'function') {
+        const res = await cppRestartGame();
+        if (res && res.goodRequest === false) {
+            return;
+        }
+    }
+
+    document.querySelectorAll('.cell').forEach((cell) => {
+        cell.innerText = '';
+        cell.dataset.val = '';
     });
-})();
+
+    statusMessage.innerText = 'Game In Progress!';
+    statusMessage.classList.remove('win', 'draw');
+
+    board.removeEventListener('click', boardClickHandler);
+    board.addEventListener('click', boardClickHandler);
+}
+
+restartBtn.addEventListener('click', restartGameHandler);
+
+async function returnMenuHandler() {
+    if (typeof cppChangeFile === 'function') {
+        await cppChangeFile('app/index.html');
+        return;
+    }
+
+    window.location.href = '../../app/index.html';
+}
+
+returnBtn.addEventListener('click', returnMenuHandler);
