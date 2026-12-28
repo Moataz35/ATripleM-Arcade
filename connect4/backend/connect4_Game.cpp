@@ -48,7 +48,7 @@ int Connect4_Board::count_direction(int row, int col, int dr, int dc, char symbo
     int r = row;
     int c = col;
 
-    while (r < ROWS && c < COLS && board[r][c] == symbol) {
+    while (r < ROWS && c < COLS && c>=0 && r >= 0 && board[r][c] == symbol) {
         ++count;
         r += dr;
         c += dc;

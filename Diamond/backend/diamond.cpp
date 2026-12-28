@@ -48,7 +48,7 @@ int DiamondBoard::check_main_diagonal(const bgf::Player<char> &player) const
             int r=i, c=j;
             while(in_bounds(i, j) && in_diamond(i, j) && board[i][j] == symbol)
             {
-                max_length++;
+                current_length++;
                 r++;
                 c++;
             }
