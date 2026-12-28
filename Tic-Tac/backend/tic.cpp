@@ -55,7 +55,6 @@ bool TicBoard::undo_move(const bgf::Move<char>& move) {
 bool TicBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
-    // الصفوف والأعمدة
     for (int i = 0; i < 4; ++i) {
         if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
             (board[i][1] == s && board[i][2] == s && board[i][3] == s) ||
@@ -65,7 +64,6 @@ bool TicBoard::is_win(const bgf::Player<char>& player) const {
         }
     }
 
-    // الأقطار
     for (int r = 0; r < 2; ++r) {
         for (int c = 0; c < 2; ++c) {
             if ((board[r][c] == s && board[r + 1][c + 1] == s && board[r + 2][c + 2] == s) ||
