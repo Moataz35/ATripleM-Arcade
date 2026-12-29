@@ -14,27 +14,75 @@
             justify-content: center;
             box-sizing: border-box;
             padding: 20px;
-            background: radial-gradient(circle at 50% 18%, rgba(23, 37, 66, 0.86), rgba(4, 8, 18, 0.92));
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
+            background: radial-gradient(circle at 50% 18%, rgba(20, 32, 56, 0.90), rgba(4, 8, 18, 0.95));
             font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            animation: opp-fade-in 0.18s ease-out both;
+            will-change: opacity;
+            animation: opp-fade-in 0.14s ease-out both;
+        }
+
+        #${BACKDROP_ID}.opp-ready {
+            will-change: auto;
         }
 
         #${BACKDROP_ID}.opp-closing {
-            animation: opp-fade-out 0.18s ease-in both;
+            will-change: opacity;
+            animation: opp-fade-out 0.12s ease-in both;
         }
 
         #${BACKDROP_ID} .opp-modal {
+            position: relative;
             box-sizing: border-box;
             width: min(540px, 100%);
             padding: 28px;
             border: 1px solid rgba(148, 163, 184, 0.24);
             border-radius: 20px;
             background: linear-gradient(160deg, #182642 0%, #0f172a 100%);
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
             color: #f8fafc;
-            animation: opp-pop-in 0.22s ease-out both;
+            transform: translate3d(0, 0, 0);
+            will-change: transform, opacity;
+            animation: opp-pop-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        #${BACKDROP_ID} .opp-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #94a3b8;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+        }
+
+        #${BACKDROP_ID} .opp-close:hover:not(:disabled),
+        #${BACKDROP_ID} .opp-close:focus-visible {
+            outline: none;
+            color: #f8fafc;
+            border-color: rgba(248, 113, 113, 0.6);
+            background: rgba(248, 113, 113, 0.16);
+            transform: scale(1.05);
+        }
+
+        #${BACKDROP_ID} .opp-close:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        #${BACKDROP_ID} .opp-close:disabled {
+            cursor: wait;
+            opacity: 0.45;
+        }
+
+        #${BACKDROP_ID}.opp-ready .opp-modal {
+            will-change: auto;
         }
 
         #${BACKDROP_ID} .opp-eyebrow {
@@ -218,8 +266,15 @@
         }
 
         @keyframes opp-pop-in {
-            from { opacity: 0; transform: translateY(10px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translate3d(0, 8px, 0) scale3d(0.98, 0.98, 1); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #${BACKDROP_ID},
+            #${BACKDROP_ID} .opp-modal {
+                animation: none;
+            }
         }
     `;
 
@@ -245,6 +300,7 @@
         backdrop.id = BACKDROP_ID;
         backdrop.innerHTML = `
             <section class="opp-modal" role="dialog" aria-modal="true" aria-labelledby="opponent-popup-title" aria-describedby="opponent-popup-subtitle">
+                <button type="button" class="opp-close" aria-label="Back to main menu" title="Back to Main Menu">&times;</button>
                 <div class="opp-eyebrow">Match Setup</div>
                 <h2 class="opp-title" id="opponent-popup-title">Choose Your Opponent</h2>
                 <p class="opp-subtitle" id="opponent-popup-subtitle">Who are you playing against in this match?</p>
@@ -283,9 +339,58 @@
 
         document.body.appendChild(backdrop);
 
+        const modal = backdrop.querySelector(".opp-modal");
+        if (modal) {
+            modal.addEventListener("animationend", () => {
+                backdrop.classList.add("opp-ready");
+            }, { once: true });
+        }
+
         const buttons = Array.from(backdrop.querySelectorAll(".opp-option"));
+        const closeBtn = backdrop.querySelector(".opp-close");
         const status = backdrop.querySelector(".opp-status");
         let sending = false;
+
+        async function returnToMenu() {
+            if (sending) {
+                return;
+            }
+            sending = true;
+            buttons.forEach((item) => { item.disabled = true; });
+            if (closeBtn) {
+                closeBtn.disabled = true;
+            }
+            status.textContent = "Returning to menu...";
+            status.className = "opp-status opp-loading";
+
+            try {
+                if (typeof window.cppChangeFile === "function") {
+                    await window.cppChangeFile("app/index.html");
+                    return;
+                }
+                window.location.href = "../../app/index.html";
+            } catch (error) {
+                sending = false;
+                buttons.forEach((item) => { item.disabled = false; });
+                if (closeBtn) {
+                    closeBtn.disabled = false;
+                }
+                status.textContent = "Could not return to main menu.";
+                status.className = "opp-status opp-error";
+            }
+        }
+
+        function onKeyDown(event) {
+            if (event.key === "Escape") {
+                returnToMenu();
+            }
+        }
+
+        document.addEventListener("keydown", onKeyDown);
+
+        if (closeBtn) {
+            closeBtn.addEventListener("click", returnToMenu);
+        }
 
         async function chooseOpponent(button) {
             if (sending) {
@@ -295,6 +400,9 @@
             const opponentType = button.dataset.opponent;
             sending = true;
             buttons.forEach((item) => { item.disabled = true; });
+            if (closeBtn) {
+                closeBtn.disabled = true;
+            }
             button.classList.add("opp-selected");
             status.textContent = "Starting match...";
             status.className = "opp-status opp-loading";
@@ -309,14 +417,19 @@
                     throw new Error("Could not start the match. Please try again.");
                 }
 
+                document.removeEventListener("keydown", onKeyDown);
+                backdrop.classList.remove("opp-ready");
                 backdrop.classList.add("opp-closing");
-                window.setTimeout(() => backdrop.remove(), 180);
+                window.setTimeout(() => backdrop.remove(), 130);
                 document.dispatchEvent(new CustomEvent("opponent-selected", {
                     detail: { opponent: opponentType }
                 }));
             } catch (error) {
                 sending = false;
                 buttons.forEach((item) => { item.disabled = false; });
+                if (closeBtn) {
+                    closeBtn.disabled = false;
+                }
                 button.classList.remove("opp-selected");
                 status.textContent = (error && error.message) ? error.message : "Could not start the match.";
                 status.className = "opp-status opp-error";
@@ -331,7 +444,7 @@
 
         window.requestAnimationFrame(() => {
             if (buttons[0]) {
-                buttons[0].focus();
+                buttons[0].focus({ preventScroll: true });
             }
         });
     }

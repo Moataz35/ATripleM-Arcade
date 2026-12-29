@@ -100,6 +100,9 @@ function updateState(stateString, winner, moveResponse) {
     if (stateString === 'WIN' || stateString === 'LOSE') {
         statusMessage.innerText = winner ? `${winner} Wins!` : 'Win';
         statusMessage.classList.add('win');
+        if (window.WinLine && moveResponse && Array.isArray(moveResponse.winningLines)) {
+            window.WinLine.draw(board, moveResponse.winningLines, { lineType: moveResponse.lineType });
+        }
     }
     else if (stateString === 'DRAW') {
         statusMessage.innerText = 'Draw';
@@ -126,6 +129,10 @@ async function restartGameHandler() {
     scores.U = 0;
     scoreSEl.innerText = '0';
     scoreUEl.innerText = '0';
+
+    if (window.WinLine) {
+        window.WinLine.clear(board);
+    }
 
     document.querySelectorAll('.cell').forEach((cell) => {
         cell.innerText = '';

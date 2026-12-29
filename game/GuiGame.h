@@ -5,21 +5,32 @@
 #include "GUI.h"
 #include "json.hpp"
 #include <cctype>
+#include <functional>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 using json = nlohmann::json;
 
 template<typename T>
 class GuiGame : public Game<T> {
+public:
+    using Lines = std::vector<std::vector<std::pair<int, int>>>;
+    using LineFinder = std::function<Lines(const bgf::Board<T>&, const bgf::Player<T>&)>;
+
 protected:
     std::shared_ptr<GUI> gui;
+    LineFinder lineFinder;
 
 public:
     GuiGame(const std::string& gameName,
             std::shared_ptr<bgf::Board<T>> board_pointer,
             std::array<std::shared_ptr<bgf::Player<T>>, 2> _players,
-            std::shared_ptr<GUI> gui_pointer)
-        : Game<T>(gameName, board_pointer, _players, nullptr), gui(gui_pointer)
+            std::shared_ptr<GUI> gui_pointer,
+            LineFinder finder = nullptr)
+        : Game<T>(gameName, board_pointer, _players, nullptr),
+          gui(gui_pointer),
+          lineFinder(std::move(finder))
     {
         gui->connect("cppPlayerMove", [this](std::string req) -> std::string {
             return playerMove(req);
@@ -103,7 +114,9 @@ private:
             }
 
             const auto gameStatus = this->engine.get_status();
-            const auto gameBoard = this->board->get_display_matrix();
+            const auto gameBoard = (gameStatus == bgf::GameStatus::IN_PROGRESS)
+                ? this->board->get_display_matrix()
+                : this->board->get_board_matrix();
 
             res["goodRequest"] = true;
             res["gameStatus"] = stringify_status(gameStatus);
@@ -115,10 +128,32 @@ private:
                 res["currentSymbol"] = std::string(1, nextPlayer.get_symbol());
             }
             else if (gameStatus == bgf::GameStatus::WIN) {
-                res["winner"] = this->engine.get_current_player().get_name();
+                const bgf::Player<T>& winner = this->engine.get_current_player();
+                res["winner"] = winner.get_name();
+                if (lineFinder) {
+                    res["winningLines"] = jsonify_lines(lineFinder(*this->board, winner));
+                    res["lineType"] = "win";
+                }
             }
             else if (gameStatus == bgf::GameStatus::LOSE) {
-                res["winner"] = get_opponent(this->engine.get_current_player()).get_name();
+                const bgf::Player<T>& active = this->engine.get_current_player();
+                const bgf::Player<T>& opponent = get_opponent(active);
+                res["winner"] = opponent.get_name();
+
+                if (lineFinder) {
+                    auto lines = lineFinder(*this->board, opponent);
+                    if (!lines.empty()) {
+                        res["winningLines"] = jsonify_lines(lines);
+                        res["lineType"] = "win";
+                    }
+                    else {
+                        auto loseLines = lineFinder(*this->board, active);
+                        if (!loseLines.empty()) {
+                            res["winningLines"] = jsonify_lines(loseLines);
+                            res["lineType"] = "lose";
+                        }
+                    }
+                }
             }
         }
         catch (const std::exception&) {
@@ -169,5 +204,17 @@ private:
             }
         }
         return newBoard;
+    }
+
+    json jsonify_lines(const std::vector<std::vector<std::pair<int, int>>>& lines) const {
+        json arr = json::array();
+        for (const auto& line : lines) {
+            json lineJson = json::array();
+            for (const auto& cell : line) {
+                lineJson.push_back({ cell.first, cell.second });
+            }
+            arr.push_back(std::move(lineJson));
+        }
+        return arr;
     }
 };

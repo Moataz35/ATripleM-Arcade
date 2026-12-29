@@ -48,6 +48,10 @@ endif()
 
 # Platform-specific dependencies handling
 if(WIN32)
+    # Embed Windows executable icon resource
+    enable_language(RC)
+    target_sources(BoardGames PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+
     # Windows uses WebView2 (Microsoft Edge). 
     # CMake handles subsystems, ensure you linkole32, shell32, etc., if needed.
     # WebView2 loader headers/libs are required by webview.h on Windows.

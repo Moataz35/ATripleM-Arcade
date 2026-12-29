@@ -93,11 +93,14 @@ body {
 }
 
 .board {
+    position: relative;
     display: grid;
     grid-template-rows: repeat(6, 1fr);
     gap: clamp(5px, 1vw, 8px);
     width: min(100%, 400px, 52vh);
     aspect-ratio: 7 / 6;
+    overflow: hidden;
+    border-radius: 10px;
 }
 
 .row {
@@ -117,10 +120,11 @@ body {
     color: var(--text);
     cursor: pointer;
     user-select: none;
-    transition: background-color 140ms ease, transform 100ms ease;
+    transition: background-color 140ms ease, transform 100ms ease, box-shadow 200ms ease;
 }
 
-.cell:hover {
+.cell:hover,
+.cell.col-hover {
     background-color: var(--cell-hover);
 }
 
@@ -135,6 +139,31 @@ body {
 
 .cell[data-val="O"] {
     color: var(--o-color);
+}
+
+.falling-piece {
+    position: absolute;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    font-weight: 700;
+    background-color: var(--cell-bg);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    z-index: 15;
+    will-change: transform;
+}
+
+.falling-piece[data-val="X"] {
+    color: var(--x-color);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+}
+
+.falling-piece[data-val="O"] {
+    color: var(--o-color);
+    border: 1px solid rgba(245, 158, 139, 0.45);
 }
 
 .actions {

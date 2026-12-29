@@ -99,6 +99,7 @@ body {
     gap: clamp(8px, 1.6vw, 11px);
     width: min(100%, 280px, 42vh);
     aspect-ratio: 1 / 1;
+    perspective: 700px;
 }
 
 .row {
@@ -118,7 +119,22 @@ body {
     color: var(--text);
     cursor: pointer;
     user-select: none;
-    transition: background-color 140ms ease, transform 100ms ease;
+    transform-style: preserve-3d;
+    transition: background-color 140ms ease, transform 100ms ease, box-shadow 200ms ease;
+}
+
+.cell.flip-out {
+    transition: transform 180ms ease-in;
+    transform: rotateY(90deg) scale(0.95);
+}
+
+.cell.flip-in {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+    transform: rotateY(0deg) scale(1);
+}
+
+.cell.revealed {
+    background-color: #243040;
 }
 
 .cell:hover {

@@ -15,6 +15,7 @@
 #include "XOWord.h"
 #include "tic.h"
 #include "Pyramid.h"
+#include "WinningLines.h"
 #include <vector>
 
 enum class GameType {
@@ -65,71 +66,83 @@ std::array<std::shared_ptr<bgf::Player<T>>, 2> create_default_players(T symbol1,
 class XOGame : public GuiGame<char> {
 public:
     XOGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("XO", std::make_shared<XOBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("XO", std::make_shared<XOBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class ObstaclesXOGame : public GuiGame<char> {
 public:
     ObstaclesXOGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Obstacles XO", std::make_shared<ObstaclesXOBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Obstacles XO", std::make_shared<ObstaclesXOBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(4, b, p); }) {}
 };
 
 class MemoryGame : public GuiGame<char> {
 public:
     MemoryGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Memory Game", std::make_shared<MemoryBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Memory Game", std::make_shared<MemoryBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class InfinityXOGame : public GuiGame<char> {
 public:
     InfinityXOGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Infinity XO", std::make_shared<Infinity_XO_Board>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Infinity XO", std::make_shared<Infinity_XO_Board>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class SUSGame : public GuiGame<char> {
 public:
     SUSGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("SUS", std::make_shared<SUS_Board>(), create_default_players('S', 'U', opponentType), gui_pointer) {}
+    : GuiGame<char>("SUS", std::make_shared<SUS_Board>(), create_default_players('S', 'U', opponentType), gui_pointer,
+        WinningLines::sus_lines) {}
 };
 
 class Connect4Game : public GuiGame<char> {
 public:
     Connect4Game(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Connect 4", std::make_shared<Connect4_Board>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Connect 4", std::make_shared<Connect4_Board>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(4, b, p); }) {}
 };
 
 class DiamondGame : public GuiGame<char> {
 public:
     DiamondGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Diamond XO", std::make_shared<DiamondBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Diamond XO", std::make_shared<DiamondBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        WinningLines::diamond_lines) {}
 };
 
 class MisereGame : public GuiGame<char> {
 public:
     MisereGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Misere XO", std::make_shared<MisereBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Misere XO", std::make_shared<MisereBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class XO55Game : public GuiGame<char> {
 public:
     XO55Game(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("XO 5x5", std::make_shared<X55OBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("XO 5x5", std::make_shared<X55OBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class XOWordGame : public GuiGame<char> {
 public:
     XOWordGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("XO Words", std::make_shared<XOWordBoard>(), create_default_players('A', 'B', opponentType), gui_pointer) {}
+    : GuiGame<char>("XO Words", std::make_shared<XOWordBoard>(), create_default_players('A', 'B', opponentType), gui_pointer,
+        WinningLines::word_lines) {}
 };
 
 class TicGame : public GuiGame<char> {
 public:
     TicGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Tic Tac", std::make_shared<TicBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Tic Tac", std::make_shared<TicBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        [](const bgf::Board<char>& b, const bgf::Player<char>& p) { return WinningLines::n_in_a_row(3, b, p); }) {}
 };
 
 class PyramidGame : public GuiGame<char> {
 public:
     PyramidGame(std::shared_ptr<GUI> gui_pointer, OpponentType opponentType = OpponentType::HUMAN)
-    : GuiGame<char>("Pyramid XO", std::make_shared<PyramidTicBoard>(), create_default_players('X', 'O', opponentType), gui_pointer) {}
+    : GuiGame<char>("Pyramid XO", std::make_shared<PyramidTicBoard>(), create_default_players('X', 'O', opponentType), gui_pointer,
+        WinningLines::pyramid_lines) {}
 };

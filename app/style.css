@@ -28,6 +28,7 @@ body {
 }
 
 body {
+    position: relative;
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -38,9 +39,95 @@ body {
     background:
         linear-gradient(rgba(15, 20, 28, 0.72), rgba(15, 20, 28, 0.82)),
         url("bg5.jpeg") center / cover no-repeat fixed;
+    overflow: hidden;
+}
+
+.bg-lights {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.fairy-bulb {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.9);
+    mix-blend-mode: screen;
+    will-change: opacity, transform;
+    animation-name: fairy-twinkle;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+.fairy-bulb.bulb-y {
+    background: radial-gradient(
+        circle,
+        rgba(255, 248, 205, 0.96) 0%,
+        rgba(255, 212, 102, 0.72) 22%,
+        rgba(245, 178, 56, 0.30) 48%,
+        rgba(245, 178, 56, 0) 74%
+    );
+}
+
+.fairy-bulb.bulb-r {
+    background: radial-gradient(
+        circle,
+        rgba(255, 224, 212, 0.96) 0%,
+        rgba(255, 104, 82, 0.74) 22%,
+        rgba(239, 68, 68, 0.32) 48%,
+        rgba(239, 68, 68, 0) 74%
+    );
+}
+
+.fairy-bulb.bulb-g {
+    background: radial-gradient(
+        circle,
+        rgba(222, 255, 225, 0.95) 0%,
+        rgba(126, 232, 138, 0.72) 22%,
+        rgba(52, 211, 102, 0.30) 48%,
+        rgba(52, 211, 102, 0) 74%
+    );
+}
+
+@keyframes fairy-twinkle {
+    0%, 100% {
+        opacity: 0.14;
+        transform: translate(-50%, -50%) scale(0.76);
+    }
+    18% {
+        opacity: 0.98;
+        transform: translate(-50%, -50%) scale(1.18);
+    }
+    34% {
+        opacity: 0.85;
+        transform: translate(-50%, -50%) scale(1.06);
+    }
+    52% {
+        opacity: 0.22;
+        transform: translate(-50%, -50%) scale(0.80);
+    }
+    70% {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) scale(1.14);
+    }
+    86% {
+        opacity: 0.18;
+        transform: translate(-50%, -50%) scale(0.78);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fairy-bulb {
+        animation: none;
+        opacity: 0.45;
+    }
 }
 
 .arcade-card {
+    position: relative;
+    z-index: 2;
     width: min(100%, 590px);
     padding: clamp(14px, 2.8vh, 24px) clamp(14px, 3vw, 24px) clamp(12px, 2.4vh, 20px);
     display: flex;

@@ -9,6 +9,9 @@
 #include <functional>
 #include <stdexcept>
 #include <filesystem>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 namespace fs = std::filesystem;
 using json = nlohmann::json;
 
@@ -17,6 +20,10 @@ inline fs::path rootDirectory = "";
 class GUI {
 protected:
     webview::webview window;
+#ifdef _WIN32
+    HICON bigIcon = nullptr;
+    HICON smallIcon = nullptr;
+#endif
 
 public:
     /*
@@ -25,6 +32,7 @@ public:
     */
     GUI(fs::path htmlFileRelPath, const std::string& windowTitle = "Application", bool debugMode = true) : window(debugMode, nullptr) {
 
+        applyWindowIcon();
         changeHtmlFile(htmlFileRelPath);
 
         window.set_size(600, 400, WEBVIEW_HINT_NONE);
@@ -44,7 +52,57 @@ public:
 
     virtual ~GUI() {
         disconnect("cppChangeFile");
+#ifdef _WIN32
+        if (bigIcon) DestroyIcon(bigIcon);
+        if (smallIcon) DestroyIcon(smallIcon);
+#endif
     };
+
+private:
+    void applyWindowIcon() {
+#ifdef _WIN32
+        auto hwndRes = window.window();
+        if (!hwndRes.ok() || !hwndRes.value()) {
+            return;
+        }
+        HWND hwnd = static_cast<HWND>(hwndRes.value());
+        HINSTANCE hInst = GetModuleHandleW(nullptr);
+
+        bigIcon = static_cast<HICON>(LoadImageW(
+            hInst, MAKEINTRESOURCEW(1), IMAGE_ICON,
+            GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR
+        ));
+        smallIcon = static_cast<HICON>(LoadImageW(
+            hInst, MAKEINTRESOURCEW(1), IMAGE_ICON,
+            GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR
+        ));
+
+        if (!bigIcon || !smallIcon) {
+            const std::wstring icoPath = (rootDirectory / "ATripleM_Arcade.ico").wstring();
+            if (!bigIcon) {
+                bigIcon = static_cast<HICON>(LoadImageW(
+                    nullptr, icoPath.c_str(), IMAGE_ICON,
+                    GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_LOADFROMFILE
+                ));
+            }
+            if (!smallIcon) {
+                smallIcon = static_cast<HICON>(LoadImageW(
+                    nullptr, icoPath.c_str(), IMAGE_ICON,
+                    GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE
+                ));
+            }
+        }
+
+        if (bigIcon) {
+            SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(bigIcon));
+        }
+        if (smallIcon) {
+            SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(smallIcon));
+        }
+#endif
+    }
+
+public:
 
     /*
         @param htmlFileRelPath The HTML file path relative to the source file that contains the main function.
