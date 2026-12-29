@@ -50,7 +50,22 @@ endif()
 if(WIN32)
     # Embed Windows executable icon resource
     enable_language(RC)
-    target_sources(BoardGames PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+    if(MINGW)
+        # Compile app.rc from source dir without forwarding -I paths to windres
+        # (GNU windres invokes gcc -E via cmd.exe, which breaks on '&' in paths).
+        set(APP_RC_OBJ "${CMAKE_CURRENT_BINARY_DIR}/app.rc.obj")
+        add_custom_command(
+            OUTPUT "${APP_RC_OBJ}"
+            COMMAND "${CMAKE_RC_COMPILER}" -O coff -i app.rc -o "${APP_RC_OBJ}"
+            DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/app.rc" "${CMAKE_CURRENT_SOURCE_DIR}/ATripleM_Arcade.ico"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            COMMENT "Compiling Windows resource app.rc"
+            VERBATIM
+        )
+        target_sources(BoardGames PRIVATE "${APP_RC_OBJ}")
+    else()
+        target_sources(BoardGames PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/app.rc")
+    endif()
 
     # Windows uses WebView2 (Microsoft Edge). 
     # CMake handles subsystems, ensure you linkole32, shell32, etc., if needed.
