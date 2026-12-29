@@ -146,7 +146,7 @@ body {
     transform: scale(0.97);
 }
 
-.cell[data-val]:not([data-val=""]) {
+.cell[data-val]:not([data-val=""]):not([data-val="X"]):not([data-val="O"]) {
     color: var(--hidden-color);
 }
 
